@@ -83,7 +83,8 @@ class AlarmReceiver : BroadcastReceiver() {
                 fullScreen = fullScreen,
                 tone = settings.soundTone,
                 vibration = settings.vibrationEnabled,
-                flavor = flavor
+                flavor = flavor,
+                snoozeMinutes = settings.snoozeMinutes
             )
             if (flavor == AlarmFlavor.MAIN) {
                 container.coordinator.onMainFired(now)

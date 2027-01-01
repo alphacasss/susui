@@ -90,6 +90,7 @@ fun ReminderScreen(vm: SusuiViewModel, modifier: Modifier = Modifier) {
 
     var showQuickInterval by remember { mutableStateOf(false) }
     var showSideDialog by remember { mutableStateOf(false) }
+    var showSnoozeDialog by remember { mutableStateOf(false) }
     var showQuietDialog by remember { mutableStateOf(false) }
 
     val latest = records.maxByOrNull { it.startTime }
@@ -202,7 +203,7 @@ fun ReminderScreen(vm: SusuiViewModel, modifier: Modifier = Modifier) {
                         }
                         if (snoozeActive) {
                             Text(
-                                text = "Tunda 15 menit sedang aktif",
+                                text = "Tunda sedang aktif",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = colors.primary,
                                 modifier = Modifier.padding(top = 2.dp)
@@ -278,6 +279,28 @@ fun ReminderScreen(vm: SusuiViewModel, modifier: Modifier = Modifier) {
                                 modifier = Modifier.size(20.dp)
                             )
                         }
+                    }
+                }
+            )
+            GroupDivider()
+            SettingRow(
+                title = "Lama tunda",
+                subtitle = "Tombol Tunda di notifikasi & alarm",
+                icon = AppIcons.Clock,
+                onClick = { showSnoozeDialog = true },
+                trailing = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "${settings.snoozeMinutes} menit",
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.primary
+                        )
+                        Icon(
+                            imageVector = AppIcons.ChevronRight,
+                            contentDescription = null,
+                            tint = colors.primary,
+                            modifier = Modifier.size(20.dp)
+                        )
                     }
                 }
             )
@@ -387,6 +410,16 @@ fun ReminderScreen(vm: SusuiViewModel, modifier: Modifier = Modifier) {
             selectedIndex = settings.manualNextSide.ordinal,
             onSelect = { vm.setManualNextSide(Side.entries[it]) },
             onDismiss = { showSideDialog = false }
+        )
+    }
+
+    if (showSnoozeDialog) {
+        SingleChoiceDialog(
+            title = "Lama tunda",
+            options = ReminderPolicy.SNOOZE_OPTIONS_MINUTES.map { "$it menit" to null },
+            selectedIndex = ReminderPolicy.SNOOZE_OPTIONS_MINUTES.indexOf(settings.snoozeMinutes),
+            onSelect = { vm.setSnoozeMinutes(ReminderPolicy.SNOOZE_OPTIONS_MINUTES[it]) },
+            onDismiss = { showSnoozeDialog = false }
         )
     }
 

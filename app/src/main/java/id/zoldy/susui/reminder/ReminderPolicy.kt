@@ -15,6 +15,7 @@ enum class AlertMode { LOUD, QUIET }
 /** Pure reminder, formatting, and copy rules. No Android imports so every rule is JVM-testable. */
 object ReminderPolicy {
     const val SNOOZE_MINUTES = 15
+    val SNOOZE_OPTIONS_MINUTES = listOf(10, 15, 30, 60)
     const val MIN_INTERVAL_MINUTES = 30
     const val MAX_INTERVAL_MINUTES = 360
     const val INTERVAL_STEP_MINUTES = 15
@@ -167,6 +168,12 @@ object ReminderPolicy {
     }
 
     fun intervalLabel(minutes: Int): String = formatDurationMinutes(minutes.toLong())
+
+    /** Only the offered durations (10/15/30/60) are accepted; anything else falls back to 15 minutes. */
+    fun normalizeSnooze(minutes: Int): Int =
+        if (minutes in SNOOZE_OPTIONS_MINUTES) minutes else SNOOZE_MINUTES
+
+    fun snoozeLabel(minutes: Int): String = "Tunda ${normalizeSnooze(minutes)} mnt"
 
     fun percent(progress: Float): Int = (progress.coerceIn(0f, 1f) * 100f).roundToInt()
 }

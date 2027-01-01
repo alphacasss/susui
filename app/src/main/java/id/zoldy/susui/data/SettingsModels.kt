@@ -35,6 +35,7 @@ data class AppSettings(
     val quietEndMinute: Int = 5 * 60,
     val nextReminderAt: Long? = null,
     val snoozeAt: Long? = null,
+    val snoozeMinutes: Int = 15,
     val reminderAnchor: Long? = null,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val textScale: TextScale = TextScale.NORMAL,

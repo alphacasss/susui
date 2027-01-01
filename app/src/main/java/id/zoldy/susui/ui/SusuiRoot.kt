@@ -242,8 +242,8 @@ fun SusuiRoot(vm: SusuiViewModel, events: Flow<AppEvent>) {
                     vm = vm,
                     modifier = Modifier.fillMaxSize(),
                     onRecord = { recordTarget = RecordSheetTarget.New },
-                    onSnooze = {
-                        vm.snoozeReminderFromAlarm()
+                    onSnooze = { minutes ->
+                        vm.snoozeReminderFromAlarm(minutes)
                         goHome()
                     },
                     onClose = goHome

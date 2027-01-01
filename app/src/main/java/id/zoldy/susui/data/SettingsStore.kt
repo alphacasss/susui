@@ -32,6 +32,7 @@ class SettingsStore(context: Context) {
         quietEndMinute = prefs.getInt(KEY_QUIET_END, 5 * 60),
         nextReminderAt = prefs.getLong(KEY_NEXT_REMINDER, -1L).takeIf { it > 0L },
         snoozeAt = prefs.getLong(KEY_SNOOZE_AT, -1L).takeIf { it > 0L },
+        snoozeMinutes = prefs.getInt(KEY_SNOOZE_MINUTES, 15),
         reminderAnchor = prefs.getLong(KEY_ANCHOR, -1L).takeIf { it > 0L },
         themeMode = ThemeMode.entries.firstOrNull { it.name == prefs.getString(KEY_THEME, ThemeMode.SYSTEM.name) } ?: ThemeMode.SYSTEM,
         textScale = TextScale.entries.firstOrNull { it.name == prefs.getString(KEY_TEXT_SCALE, TextScale.NORMAL.name) } ?: TextScale.NORMAL,
@@ -63,6 +64,7 @@ class SettingsStore(context: Context) {
             .putInt(KEY_QUIET_END, s.quietEndMinute)
             .putLong(KEY_NEXT_REMINDER, s.nextReminderAt ?: -1L)
             .putLong(KEY_SNOOZE_AT, s.snoozeAt ?: -1L)
+            .putInt(KEY_SNOOZE_MINUTES, s.snoozeMinutes)
             .putLong(KEY_ANCHOR, s.reminderAnchor ?: -1L)
             .putString(KEY_THEME, s.themeMode.name)
             .putString(KEY_TEXT_SCALE, s.textScale.name)
@@ -94,6 +96,7 @@ class SettingsStore(context: Context) {
     }
     fun setNextReminderAt(value: Long?) = update { it.copy(nextReminderAt = value) }
     fun setSnoozeAt(value: Long?) = update { it.copy(snoozeAt = value) }
+    fun setSnoozeMinutes(value: Int) = update { it.copy(snoozeMinutes = value) }
     fun setReminderAnchor(value: Long?) = update { it.copy(reminderAnchor = value) }
     fun setThemeMode(value: ThemeMode) = update { it.copy(themeMode = value) }
     fun setTextScale(value: TextScale) = update { it.copy(textScale = value) }
@@ -146,6 +149,7 @@ class SettingsStore(context: Context) {
         private const val KEY_QUIET_END = "quietEndMinute"
         private const val KEY_NEXT_REMINDER = "nextReminderAt"
         private const val KEY_SNOOZE_AT = "snoozeAt"
+        private const val KEY_SNOOZE_MINUTES = "snoozeMinutes"
         private const val KEY_ANCHOR = "reminderAnchor"
         private const val KEY_THEME = "themeMode"
         private const val KEY_TEXT_SCALE = "textScale"

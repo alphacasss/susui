@@ -3,6 +3,7 @@ package id.zoldy.susui.ui.alarm
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -49,7 +50,7 @@ fun AlarmScreen(
     vm: SusuiViewModel,
     modifier: Modifier = Modifier,
     onRecord: () -> Unit,
-    onSnooze: () -> Unit,
+    onSnooze: (Int) -> Unit,
     onClose: () -> Unit
 ) {
     val settings by vm.settings.collectAsStateWithLifecycle()
@@ -132,27 +133,35 @@ fun AlarmScreen(
                 container = Color.White,
                 contentColor = Color(0xFFB54832)
             )
-            Spacer(Modifier.height(10.dp))
-            OutlinedButton(
-                onClick = onSnooze,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 54.dp),
-                shape = RoundedCornerShape(18.dp),
-                border = BorderStroke(1.dp, Color.White.copy(alpha = 0.65f)),
-                colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                contentPadding = PaddingValues(horizontal = 22.dp, vertical = 12.dp)
+            Spacer(Modifier.height(12.dp))
+            Text(
+                text = "Tunda pengingat",
+                style = MaterialTheme.typography.labelMedium,
+                color = onGradient.copy(alpha = 0.88f),
+                modifier = Modifier.padding(start = 4.dp, bottom = 6.dp)
+            )
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Icon(
-                    imageVector = AppIcons.Clock,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(Modifier.size(8.dp))
-                Text(
-                    text = "Tunda ${ReminderPolicy.SNOOZE_MINUTES} mnt",
-                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                )
+                ReminderPolicy.SNOOZE_OPTIONS_MINUTES.forEach { minutes ->
+                    OutlinedButton(
+                        onClick = { onSnooze(minutes) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(16.dp),
+                        border = BorderStroke(1.dp, Color.White.copy(alpha = 0.65f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
+                        contentPadding = PaddingValues(horizontal = 4.dp, vertical = 8.dp)
+                    ) {
+                        Text(
+                            text = "$minutes mnt",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp),
+                            maxLines = 1
+                        )
+                    }
+                }
             }
             Spacer(Modifier.height(2.dp))
             TextButton(

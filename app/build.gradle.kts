@@ -35,8 +35,8 @@ android {
         applicationId = "id.zoldy.susui"
         minSdk = 26
         targetSdk = 35
-        versionCode = 10200
-        versionName = "1.0.2"
+        versionCode = 10300
+        versionName = "1.0.3"
         buildConfigField("String", "GITHUB_TOKEN", "\"${githubToken.escaped()}\"")
         buildConfigField("String", "UPDATE_REPO", "\"${updateRepo.escaped()}\"")
         buildConfigField("String", "CONTENT_BASE_URL", "\"${contentBaseUrl.escaped()}\"")

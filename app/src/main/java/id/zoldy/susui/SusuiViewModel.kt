@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import id.zoldy.susui.data.BackupCodec
 import id.zoldy.susui.data.BackupFormatException
 import id.zoldy.susui.data.EncyclopediaDomain
+import id.zoldy.susui.data.FeedingCsv
 import id.zoldy.susui.data.FeedingRecord
 import id.zoldy.susui.data.FeedingTimer
 import id.zoldy.susui.data.Side
@@ -33,6 +34,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.time.ZoneId
 
 /** Single view model for the whole app: records, settings, encyclopedia content, and update state all live here. */
 class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
@@ -174,6 +176,10 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         container.settings.setQuietHours(startMinute, endMinute)
     }
 
+    fun setSnoozeMinutes(minutes: Int) {
+        container.settings.setSnoozeMinutes(ReminderPolicy.normalizeSnooze(minutes))
+    }
+
     private fun refreshChannels() {
         val snapshot = container.settings.state.value
         container.appScope.launch {
@@ -283,6 +289,23 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         }
     }
 
+    /** Writes all feeding records as UTF-8 CSV (with BOM so Excel reads Indonesian labels correctly). */
+    fun exportCsv(uri: Uri) {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val all = container.feedingRepository.getAll()
+                    val csv = FeedingCsv.BOM + FeedingCsv.encode(all, ZoneId.systemDefault())
+                    val stream = appContext.contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IOException("stream")
+                    stream.use { it.write(csv.toByteArray(Charsets.UTF_8)) }
+                    all.size
+                }
+            }
+            emit(if (outcome.isSuccess) "CSV tersimpan · ${outcome.getOrThrow()} catatan" else "Gagal menyimpan CSV")
+        }
+    }
+
     fun importBackup(uri: Uri) {
         viewModelScope.launch {
             val outcome = withContext(Dispatchers.IO) {
@@ -326,10 +349,11 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         )
     }
 
-    fun snoozeReminderFromAlarm() {
+    fun snoozeReminderFromAlarm(minutes: Int) {
+        val safeMinutes = ReminderPolicy.normalizeSnooze(minutes)
         container.notificationHelper.cancelReminder()
-        container.coordinator.onSnoozeRequested()
-        emit("Pengingat ditunda 15 menit")
+        container.coordinator.onSnoozeRequested(safeMinutes)
+        emit("Pengingat ditunda $safeMinutes menit")
     }
 
     /** Re-arms the alarm after the user returns from system settings (exact alarm permission may have changed). */

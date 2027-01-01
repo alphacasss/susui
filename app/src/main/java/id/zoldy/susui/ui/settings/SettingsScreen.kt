@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.zoldy.susui.BuildConfig
 import id.zoldy.susui.SusuiViewModel
 import id.zoldy.susui.data.BackupCodec
+import id.zoldy.susui.data.FeedingCsv
 import id.zoldy.susui.data.SusuiFormat
 import id.zoldy.susui.data.TextScale
 import id.zoldy.susui.data.ThemeMode
@@ -90,6 +91,11 @@ fun SettingsScreen(
         ActivityResultContracts.OpenDocument()
     ) { uri ->
         if (uri != null) pendingImportUri = uri
+    }
+    val csvLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.CreateDocument("text/csv")
+    ) { uri ->
+        if (uri != null) vm.exportCsv(uri)
     }
 
     val activeVersion = maxOf(settings.contentVersion, content.version)
@@ -306,6 +312,17 @@ fun SettingsScreen(
                 subtitle = "File di HP ini, tanpa cloud",
                 icon = AppIcons.Backup,
                 onClick = { showBackupDialog = true },
+                trailing = { TrailingChevron() }
+            )
+            GroupDivider()
+            SettingRow(
+                title = "Ekspor CSV",
+                subtitle = if (records.isEmpty()) "Belum ada catatan" else "Untuk bidan/dokter · ${records.size} catatan",
+                icon = AppIcons.Storage,
+                enabled = records.isNotEmpty(),
+                onClick = {
+                    runCatching { csvLauncher.launch(FeedingCsv.suggestedFileName(System.currentTimeMillis())) }
+                },
                 trailing = { TrailingChevron() }
             )
             GroupDivider()

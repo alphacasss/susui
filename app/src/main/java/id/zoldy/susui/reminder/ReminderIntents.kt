@@ -8,7 +8,6 @@ object ReminderIntents {
     const val REQUEST_MAIN = 1001
     const val REQUEST_SNOOZE = 1002
     const val NOTIF_ID = 2001
-    const val SNOOZE_MINUTES = 15
 }
 
 /** Activity extras used by notification actions and the alarm screen. */

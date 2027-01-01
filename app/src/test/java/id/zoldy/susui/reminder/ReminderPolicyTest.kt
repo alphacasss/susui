@@ -183,6 +183,19 @@ class ReminderPolicyTest {
         assertTrue(ReminderPolicy.wakeLockNeeded(AlertMode.LOUD))
     }
 
+    @Test fun snoozeOptions_acceptOnlyOfferedDurations() {
+        assertEquals(listOf(10, 15, 30, 60), ReminderPolicy.SNOOZE_OPTIONS_MINUTES)
+        assertEquals(10, ReminderPolicy.normalizeSnooze(10))
+        assertEquals(15, ReminderPolicy.normalizeSnooze(15))
+        assertEquals(30, ReminderPolicy.normalizeSnooze(30))
+        assertEquals(60, ReminderPolicy.normalizeSnooze(60))
+        assertEquals(15, ReminderPolicy.normalizeSnooze(0))
+        assertEquals(15, ReminderPolicy.normalizeSnooze(20))
+        assertEquals(15, ReminderPolicy.normalizeSnooze(-5))
+        assertEquals("Tunda 30 mnt", ReminderPolicy.snoozeLabel(30))
+        assertEquals("Tunda 15 mnt", ReminderPolicy.snoozeLabel(999))
+    }
+
     @Test fun minuteOfDay_readsLocalTime() {
         assertEquals(8 * 60 + 53, ReminderPolicy.minuteOfDay(now, zone))
     }

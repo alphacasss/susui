@@ -71,7 +71,8 @@ class NotificationHelper(context: Context) {
         fullScreen: Boolean,
         tone: id.zoldy.susui.data.SoundTone,
         vibration: Boolean,
-        flavor: AlarmFlavor
+        flavor: AlarmFlavor,
+        snoozeMinutes: Int = ReminderPolicy.SNOOZE_MINUTES
     ) {
         ensureChannels(AppSettings(soundTone = tone, vibrationEnabled = vibration))
         val body = ReminderPolicy.notificationBody(lastFeedingStart, now, nextSide)
@@ -104,7 +105,7 @@ class NotificationHelper(context: Context) {
             .setShowWhen(true)
             .setContentIntent(alarmPi)
             .addAction(0, "Catat", recordPi)
-            .addAction(0, "Tunda ${ReminderIntents.SNOOZE_MINUTES} mnt", snoozePi)
+            .addAction(0, ReminderPolicy.snoozeLabel(snoozeMinutes), snoozePi)
         if (mode == AlertMode.QUIET) builder.setSilent(true)
         if (fullScreen) builder.setFullScreenIntent(alarmPi, true)
 

@@ -3,7 +3,7 @@
 Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat menyusui, catatan sesi, dan ensiklopedia berbasis bukti dengan ilustrasi 2D. Bahasa Indonesia, offline-first, tanpa akun.
 
 - Paket: `id.zoldy.susui`
-- Versi: 1.0.2 (versionCode 10200)
+- Versi: 1.0.3 (versionCode 10300)
 - Android: 8.0+ (minSdk 26), targetSdk 35, compileSdk 36
 - Teknologi: Kotlin 2.1.21, Jetpack Compose (Material 3), Room 2.7.1 (KSP), AlarmManager, Gradle 8.11.1
 
@@ -16,12 +16,12 @@ Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat meny
 - **Pengingat** — satu pengatur dengan alarm:
   - Interval 30–360 menit (langkah 15, bawaan **2 jam 30 menit**) dihitung dari waktu mulai sesi terakhir.
   - Sisi berikutnya bergilir otomatis atau dipilih manual.
-  - Tunda 15 menit (`Tunda 15 menit`), jam tenang 22.00–05.00, mode getar, pilihan nada.
-  - Alarm penuh dengan layar kunci (`USE_FULL_SCREEN_INTENT`) plus notifikasi aksi `Catat` dan `Tunda 15 mnt`.
+  - Tunda 10 / 15 / 30 / 60 menit: layar alarm menampilkan empat tombol tunda; notifikasi memakai satu tombol `Tunda <lama> mnt` sesuai pengaturan `Lama tunda` (bawaan 15 menit). Jam tenang 22.00–05.00, mode getar, pilihan nada.
+  - Alarm penuh dengan layar kunci (`USE_FULL_SCREEN_INTENT`) plus notifikasi aksi `Catat` dan tombol tunda.
   - Tes notifikasi alarm langsung dari tab Pengingat atau menu `Notifikasi & alarm` di Pengaturan (bunyi, getar, dan tampilan sesuai pengaturan).
   - Dijadwalkan ulang setelah reboot, pembaruan aplikasi, perubahan waktu/zona waktu, dan saat izin berubah.
 - **Ensiklopedia** — 16 panduan (8 Menyusui, 8 Newborn) yang bisa dicari, dengan ilustrasi 2D gaya storybook hangat, langkah bergambar, kartu perbandingan perlekatan, daftar periksa, dan rujukan sumber (AAP, WHO/UNICEF, Kemenkes RI, CDC, ACOG, Cochrane/ABM, WHO IMCI). Panduan pilihan: `cara-menyusui-yang-benar` dan `tidur-aman-abc`. Panduan `tanda-bahaya-newborn` menampilkan kartu darurat `Telepon 119`.
-- **Pengaturan** — tema (Sistem/Terang/Gelap), ukuran teks (Normal/Besar/Sangat besar), pembaruan konten otomatis (harian, bisa dibatasi Wi-Fi), pembaruan aplikasi lewat GitHub Releases, menu **Notifikasi & alarm** (izin notifikasi & alarm, pengaturan kanal `Notifikasi alarm` di sistem, `Tes notifikasi alarm`, pintasan pengaturan baterai), cadangkan/pulihkan file JSON lokal, hapus semua catatan, tentang/sumber/lisensi/privasi.
+- **Pengaturan** — tema (Sistem/Terang/Gelap), ukuran teks (Normal/Besar/Sangat besar), pembaruan konten otomatis (harian, bisa dibatasi Wi-Fi), pembaruan aplikasi lewat GitHub Releases, menu **Notifikasi & alarm** (izin notifikasi & alarm, pengaturan kanal `Notifikasi alarm` di sistem, `Tes notifikasi alarm`, pintasan pengaturan baterai), ekspor catatan ke CSV untuk bidan/dokter (UTF-8 dengan BOM, kolom Tanggal, Waktu mulai, Sisi, Durasi (menit), Waktu selesai), cadangkan/pulihkan file JSON lokal, hapus semua catatan, tentang/sumber/lisensi/privasi.
 
 ## Privasi
 
@@ -89,7 +89,7 @@ Butuh JDK 17 dan Android SDK Platform 36.
 ```
 app/src/main/java/id/zoldy/susui/
   MainActivity.kt, SusuiApplication.kt, AppContainer.kt, SusuiViewModel.kt
-  data/         Room, SettingsStore, BackupCodec, FeedingMath, FeedingTimer, SusuiFormat
+  data/         Room, SettingsStore, BackupCodec, FeedingCsv, FeedingMath, FeedingTimer, SusuiFormat
   reminder/     ReminderPolicy, ReminderCoordinator, ReminderScheduler, AlarmReceiver, BootReceiver, NotificationHelper
   encyclopedia/ EncyclopediaModels, EncyclopediaParser, EncyclopediaRepository, EncyclopediaSearch, ContentUpdateManager
   update/       Version, ReleaseParser, UpdatePolicy, AppUpdateChecker, AppUpdateManager, ApkDownload, ApkInstaller
@@ -105,20 +105,20 @@ docs/superpowers/                                   spesifikasi & rencana implem
 
 ## Pengujian
 
-- **Unit test JVM** (tanpa perangkat): `ReminderPolicyTest`, `BackupCodecTest`, `FeedingMathTest`, `FeedingTimerTest`, `EncyclopediaParserTest`, `EncyclopediaSearchTest`, `BundledContentTest`, `ContentManifestTest`, `ContentUpdateEngineTest`, `VersionTest`, `ReleaseParserTest`, `AppUpdateCheckerTest`, `UpdatePolicyTest`, `RecordTimeRulesTest`.
+- **Unit test JVM** (tanpa perangkat): `ReminderPolicyTest`, `BackupCodecTest`, `FeedingCsvTest`, `FeedingMathTest`, `FeedingTimerTest`, `EncyclopediaParserTest`, `EncyclopediaSearchTest`, `BundledContentTest`, `ContentManifestTest`, `ContentUpdateEngineTest`, `VersionTest`, `ReleaseParserTest`, `AppUpdateCheckerTest`, `UpdatePolicyTest`, `RecordTimeRulesTest`.
 - **Belum diuji di perangkat/emulator**: lingkungan build ini tidak memiliki emulator atau perangkat Android. Karena itu alur berikut wajib dicek manual sebelum rilis publik.
 
 ### Daftar cek manual di perangkat
 
 1. Pasang APK, buka aplikasi, pastikan Beranda tampil tanpa crash dan tanpa ikon rusak.
 2. `Catat menyusui`: simpan sesi (sisi, waktu, durasi preset dan `Lainnya`), edit, hapus, lalu `Urungkan` dari snackbar. Timer: tekan `Mulai timer`, pilih sisi, pastikan timer berjalan tiap detik; coba `Ganti sisi` (catatan akhir harus `Kedua sisi`), `Selesai & simpan` (catatan muncul dengan sisi & durasi benar dan pengingat dihitung ulang), tutup paksa aplikasi saat timer berjalan lalu buka lagi (timer lanjut dari waktu mulai), dan `Batalkan timer` (tidak ada catatan baru).
-3. Pengingat: aktifkan, izinkan notifikasi + alarm tepat waktu. Set `interval` 30 menit, catat sesi, pastikan alarm berbunyi pada waktu mulai + interval; coba `Tunda 15 menit` dari notifikasi dan dari layar alarm.
-4. Kunci layar, tunggu alarm: layar alarm penuh muncul (izin `USE_FULL_SCREEN_INTENT`), tombol `Sudah menyusu`, `Tunda 15 menit`, dan `Catat` bekerja.
+3. Pengingat: aktifkan, izinkan notifikasi + alarm tepat waktu. Set `interval` 30 menit, catat sesi, pastikan alarm berbunyi pada waktu mulai + interval; coba tombol tunda di notifikasi (label mengikuti `Lama tunda`, bawaan `Tunda 15 mnt`) dan pilih `Lama tunda` 10/30/60 menit di tab Pengingat, lalu pastikan alarm berikutnya bergeser sesuai durasi.
+4. Kunci layar, tunggu alarm: layar alarm penuh muncul (izin `USE_FULL_SCREEN_INTENT`), tombol `Catat` dan empat tombol tunda `10 mnt`, `15 mnt`, `30 mnt`, `60 mnt` bekerja.
 5. Jam tenang: aktifkan 22.00–05.00, pastikan alarm di dalam rentang memakai mode senyap/getar.
 6. Reboot perangkat, pastikan pengingat dijadwalkan ulang. Ubah zona waktu/jam, pastikan jadwal menyesuaikan.
 7. Ensiklopedia: cari kata (mis. `perlekatan`, `tidur aman`), buka artikel, ganti segmen Menyusui/Newborn, filter kategori, buka `tanda-bahaya-newborn`, tekan `Telepon 119` (harus membuka dialer), buka `Lihat rujukan` dan tautan sumber, bagikan panduan.
 8. Pengaturan: ganti tema dan ukuran teks, pastikan seluruh layar mengikuti. Matikan ketuk `Izin notifikasi & alarm` untuk melihat kartu peringatan izin. Di menu `Notifikasi & alarm`, buka `Notifikasi alarm` (harus membuka halaman kanal alarm di pengaturan sistem) dan tekan `Kirim` pada `Tes notifikasi alarm` (notifikasi contoh harus muncul dengan bunyi/getar sesuai nada & getaran; juga tersedia di tab Pengingat).
-9. Cadangkan ke file, hapus semua catatan, pulihkan dari file, pastikan jumlah catatan kembali. Coba file JSON rusak: harus muncul `File cadangan tidak dikenali` tanpa menghapus data.
+9. Ekspor CSV: di Pengaturan › Data tekan `Ekspor CSV`, simpan file, buka di aplikasi spreadsheet — header `Tanggal,Waktu mulai,Sisi,Durasi (menit),Waktu selesai`, baris urut dari yang terlama, catatan tanpa durasi punya kolom durasi & selesai kosong; bila belum ada catatan, baris `Ekspor CSV` nonaktif. Cadangkan ke file, hapus semua catatan, pulihkan dari file, pastikan jumlah catatan kembali. Coba file JSON rusak: harus muncul `File cadangan tidak dikenali` tanpa menghapus data.
 10. Pembaruan konten: tekan `Perbarui konten sekarang` (butuh jaringan). Bila server belum tersedia, harus muncul pesan gagal dan konten lama tetap tampil. Untuk menguji pembaruan berhasil, unggah `content-pack/` ke repo lalu naikkan `version`.
 11. Pembaruan aplikasi: tekan `Periksa sekarang`. Bila rilis belum ada, harus muncul pesan bahwa versi terbaru sudah dipakai atau gagal terhubung. Setelah rilis GitHub tersedia, uji `Unduh & pasang` (URL `browser_download_url`), dialog izin pemasangan, dan `Buka di GitHub`. Uji juga auto-cek: pasang versi lebih lama, buka aplikasi dalam keadaan offline (tidak boleh menandai cek harian selesai), lalu buka lagi setelah online — dialog `Versi baru tersedia` harus muncul tanpa menunggu 24 jam.
 12. Matikan jaringan: semua fitur lokal dan konten harus tetap berjalan.
@@ -130,4 +130,4 @@ docs/superpowers/                                   spesifikasi & rencana implem
 - **Lisensi**: Plus Jakarta Sans (SIL OFL 1.1, berkas lisensi dibundel di aset); pustaka AndroidX/Kotlin/Material Icons (Apache 2.0); ikon vektor khusus di `ui/components/AppIcons.kt`.
 - **Keystore & token**: `keystore/susui.jks` dan `local.properties` tidak di-commit (lihat `.gitignore`). Jangan menaruh token GitHub atau kata sandi di file yang dilacak git.
 - **Keterbatasan lingkungan**: tidak ada emulator/perangkat, sehingga verifikasi terbatas pada unit test JVM, build lint, dan pemeriksaan statis. Daftar cek manual di atas adalah gerbang rilis.
-- **Status verifikasi terakhir (v1.0.2)**: `testDebugUnitTest` 107 tes / 14 suite lulus; `assembleDebug`, `assembleRelease`, dan `lint` sukses; lint 0 error dan 19 peringatan (targetSdk 35 vs 36, versi dependensi lebih baru, saran KTX, folder `mipmap-anydpi-v26`). APK rilis `Susui-v1.0.2.apk` (8.098.758 byte, SHA-256 `5bdd3e0b…540c`) ditandatangani v2 dengan sertifikat `CN=Susui, O=Zoldy, C=ID` (SHA-256 `5bf26d3e…2145`); `apksigner verify` dan `aapt2 dump badging` cocok (`id.zoldy.susui`, 1.0.2, 10200, minSdk 26, targetSdk 35). **Belum diuji di perangkat** (lihat daftar cek manual).
+- **Status verifikasi terakhir (v1.0.3)**: `testDebugUnitTest` 113 tes / 15 suite lulus; `assembleDebug`, `assembleRelease`, dan `lint` sukses; lint 0 error dan 19 peringatan (targetSdk 35 vs 36, versi dependensi lebih baru, saran KTX, folder `mipmap-anydpi-v26`). APK rilis `Susui-v1.0.3.apk` (8.098.758 byte, SHA-256 `7af19364…27ee`) ditandatangani v2 dengan sertifikat `CN=Susui, O=Zoldy, C=ID` (SHA-256 `5bf26d3e…2145`); `apksigner verify` dan `aapt2 dump badging` cocok (`id.zoldy.susui`, 1.0.3, 10300, minSdk 26, targetSdk 35). **Belum diuji di perangkat** (lihat daftar cek manual).

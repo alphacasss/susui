@@ -39,9 +39,13 @@ class ReminderCoordinator(
         settings.setNextReminderAt(next)
     }
 
-    fun onSnoozeRequested(now: Long = clock()) {
+    fun onSnoozeRequested(
+        minutes: Int = settings.state.value.snoozeMinutes,
+        now: Long = clock()
+    ) {
         if (!settings.state.value.reminderEnabled) return
-        val snoozeAt = now + ReminderIntents.SNOOZE_MINUTES * ReminderPolicy.MINUTE_MS
+        val safeMinutes = ReminderPolicy.normalizeSnooze(minutes)
+        val snoozeAt = now + safeMinutes * ReminderPolicy.MINUTE_MS
         settings.setSnoozeAt(snoozeAt)
         scheduler.scheduleSnooze(snoozeAt)
     }
