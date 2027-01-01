@@ -3,13 +3,13 @@
 Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat menyusui, catatan sesi, dan ensiklopedia berbasis bukti dengan ilustrasi 2D. Bahasa Indonesia, offline-first, tanpa akun.
 
 - Paket: `id.zoldy.susui`
-- Versi: 1.0.3 (versionCode 10300)
+- Versi: 1.0.4 (versionCode 10400)
 - Android: 8.0+ (minSdk 26), targetSdk 35, compileSdk 36
 - Teknologi: Kotlin 2.1.21, Jetpack Compose (Material 3), Room 2.7.1 (KSP), AlarmManager, Gradle 8.11.1
 
 ## Fitur
 
-- **Beranda** — ringkasan hari ini, pengingat berikutnya, tombol `Mulai timer` / `Catat manual`, catatan terakhir, dan pintasan panduan.
+- **Beranda** — ilustrasi storybook bergerak di bagian atas (napas pelan, cahaya jendela, bokeh, hati kecil, dan kilau lembut; berhenti saat aplikasi tidak di depan atau animasi sistem dimatikan), ringkasan hari ini, pengingat berikutnya, tombol `Mulai timer` / `Catat manual`, catatan terakhir, dan pintasan panduan.
 - **Timer menyusui** — pilih sisi (disarankan otomatis dari sisi terakhir), timer berjalan per detik, `Ganti sisi` (kedua sisi otomatis tercatat), `Selesai & simpan` → jadi catatan dan jadwal pengingat dihitung ulang. Sesi tetap tersimpan bila aplikasi ditutup atau perangkat reboot; durasi dibulatkan ke menit terdekat (minimal 1, maksimal 240 menit).
 - **Catat menyusui** — sisi kiri/kanan/keduanya, waktu mulai (bisa diubah, waktu masa depan > 1 menit digulung ke kemarin), durasi preset 10–30 menit atau `Lainnya` (1–240, opsional). Bisa diedit dan dihapus dengan `Urungkan`.
 - **Riwayat** — dikelompokkan per hari dengan ringkasan jumlah sesi, total menit, dan waktu menyusui terakhir.
@@ -110,7 +110,7 @@ docs/superpowers/                                   spesifikasi & rencana implem
 
 ### Daftar cek manual di perangkat
 
-1. Pasang APK, buka aplikasi, pastikan Beranda tampil tanpa crash dan tanpa ikon rusak.
+1. Pasang APK, buka aplikasi, pastikan Beranda tampil tanpa crash dan tanpa ikon rusak. Kartu ilustrasi di atas beranda bergerak halus; matikan animasi sistem lalu buka lagi — ilustrasi harus diam (statis).
 2. `Catat menyusui`: simpan sesi (sisi, waktu, durasi preset dan `Lainnya`), edit, hapus, lalu `Urungkan` dari snackbar. Timer: tekan `Mulai timer`, pilih sisi, pastikan timer berjalan tiap detik; coba `Ganti sisi` (catatan akhir harus `Kedua sisi`), `Selesai & simpan` (catatan muncul dengan sisi & durasi benar dan pengingat dihitung ulang), tutup paksa aplikasi saat timer berjalan lalu buka lagi (timer lanjut dari waktu mulai), dan `Batalkan timer` (tidak ada catatan baru).
 3. Pengingat: aktifkan, izinkan notifikasi + alarm tepat waktu. Set `interval` 30 menit, catat sesi, pastikan alarm berbunyi pada waktu mulai + interval; coba tombol tunda di notifikasi (label mengikuti `Lama tunda`, bawaan `Tunda 15 mnt`) dan pilih `Lama tunda` 10/30/60 menit di tab Pengingat, lalu pastikan alarm berikutnya bergeser sesuai durasi.
 4. Kunci layar, tunggu alarm: layar alarm penuh muncul (izin `USE_FULL_SCREEN_INTENT`), tombol `Catat` dan empat tombol tunda `10 mnt`, `15 mnt`, `30 mnt`, `60 mnt` bekerja.
@@ -130,4 +130,4 @@ docs/superpowers/                                   spesifikasi & rencana implem
 - **Lisensi**: Plus Jakarta Sans (SIL OFL 1.1, berkas lisensi dibundel di aset); pustaka AndroidX/Kotlin/Material Icons (Apache 2.0); ikon vektor khusus di `ui/components/AppIcons.kt`.
 - **Keystore & token**: `keystore/susui.jks` dan `local.properties` tidak di-commit (lihat `.gitignore`). Jangan menaruh token GitHub atau kata sandi di file yang dilacak git.
 - **Keterbatasan lingkungan**: tidak ada emulator/perangkat, sehingga verifikasi terbatas pada unit test JVM, build lint, dan pemeriksaan statis. Daftar cek manual di atas adalah gerbang rilis.
-- **Status verifikasi terakhir (v1.0.3)**: `testDebugUnitTest` 113 tes / 15 suite lulus; `assembleDebug`, `assembleRelease`, dan `lint` sukses; lint 0 error dan 19 peringatan (targetSdk 35 vs 36, versi dependensi lebih baru, saran KTX, folder `mipmap-anydpi-v26`). APK rilis `Susui-v1.0.3.apk` (8.098.758 byte, SHA-256 `7af19364…27ee`) ditandatangani v2 dengan sertifikat `CN=Susui, O=Zoldy, C=ID` (SHA-256 `5bf26d3e…2145`); `apksigner verify` dan `aapt2 dump badging` cocok (`id.zoldy.susui`, 1.0.3, 10300, minSdk 26, targetSdk 35). **Belum diuji di perangkat** (lihat daftar cek manual).
+- **Status verifikasi terakhir (v1.0.4)**: `testDebugUnitTest` 113 tes / 15 suite lulus; `assembleDebug`, `assembleRelease`, dan `lint` sukses; lint 0 error dan 19 peringatan (targetSdk 35 vs 36, versi dependensi lebih baru, saran KTX, folder `mipmap-anydpi-v26`). APK rilis `Susui-v1.0.4.apk` (8.115.142 byte, SHA-256 `bf6a8ed6…a4f2`) ditandatangani v2 dengan sertifikat `CN=Susui, O=Zoldy, C=ID` (SHA-256 `5bf26d3e…2145`); `apksigner verify` dan `aapt2 dump badging` cocok (`id.zoldy.susui`, 1.0.4, 10400, minSdk 26, targetSdk 35). **Belum diuji di perangkat** (lihat daftar cek manual).

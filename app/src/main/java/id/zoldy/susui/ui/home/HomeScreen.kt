@@ -123,6 +123,9 @@ fun HomeScreen(
             )
         }
 
+        Spacer(Modifier.height(14.dp))
+        AnimatedHeroIllustration(Modifier.fillMaxWidth())
+
         Spacer(Modifier.height(16.dp))
         ReminderCard(
             settings = settings,
