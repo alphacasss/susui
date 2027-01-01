@@ -1,5 +1,6 @@
 package id.zoldy.susui.ui.home
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -20,6 +22,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -31,11 +36,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.zoldy.susui.SusuiViewModel
 import id.zoldy.susui.data.FeedingMath
 import id.zoldy.susui.data.FeedingRecord
+import id.zoldy.susui.data.FeedingTimer
+import id.zoldy.susui.data.Side
 import id.zoldy.susui.data.SusuiFormat
 import id.zoldy.susui.reminder.ReminderPolicy
 import id.zoldy.susui.ui.PermissionWarningCard
 import id.zoldy.susui.ui.components.AppIcons
 import id.zoldy.susui.ui.components.GroupDivider
+import id.zoldy.susui.ui.components.IconBadge
 import id.zoldy.susui.ui.components.Illustration
 import id.zoldy.susui.ui.components.Pill
 import id.zoldy.susui.ui.components.PrimaryButton
@@ -43,7 +51,10 @@ import id.zoldy.susui.ui.components.RecordRow
 import id.zoldy.susui.ui.components.ReminderCard
 import id.zoldy.susui.ui.components.RoundIconButton
 import id.zoldy.susui.ui.components.SectionLabel
+import id.zoldy.susui.ui.components.SingleChoiceDialog
+import id.zoldy.susui.ui.components.SoftButton
 import id.zoldy.susui.ui.components.SusuiCard
+import id.zoldy.susui.ui.components.SusuiDialog
 import id.zoldy.susui.ui.components.rememberNow
 import id.zoldy.susui.ui.rememberPermissionState
 import id.zoldy.susui.ui.theme.colors
@@ -67,6 +78,12 @@ fun HomeScreen(
     val content by vm.content.collectAsStateWithLifecycle()
     val now = rememberNow(1000L)
     val permissionState = rememberPermissionState(onResume = { vm.onPermissionsChanged() })
+    var showStartDialog by remember { mutableStateOf(false) }
+    var showCancelDialog by remember { mutableStateOf(false) }
+
+    val activeStart = settings.activeFeedStart
+    val activeCurrentSide = settings.activeFeedSide ?: Side.LEFT
+    val activeFinalSide = FeedingTimer.finalSide(activeCurrentSide, settings.activeFeedBoth)
 
     val zone = ZoneId.systemDefault()
     val hour = Instant.ofEpochMilli(now).atZone(zone).hour
@@ -124,12 +141,32 @@ fun HomeScreen(
         }
 
         Spacer(Modifier.height(16.dp))
-        PrimaryButton(
-            text = "Catat menyusui",
-            onClick = onOpenRecord,
-            modifier = Modifier.fillMaxWidth(),
-            icon = AppIcons.Add
-        )
+        if (activeStart != null) {
+            ActiveFeedingCard(
+                startAt = activeStart,
+                currentSide = activeCurrentSide,
+                finalSide = activeFinalSide,
+                now = now,
+                onSwitch = { vm.switchFeedingSide() },
+                onFinish = { vm.finishFeeding() },
+                onCancel = { showCancelDialog = true }
+            )
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                PrimaryButton(
+                    text = "Mulai timer",
+                    onClick = { showStartDialog = true },
+                    modifier = Modifier.weight(1f),
+                    icon = AppIcons.Clock
+                )
+                SoftButton(
+                    text = "Catat manual",
+                    onClick = onOpenRecord,
+                    modifier = Modifier.weight(1f),
+                    icon = AppIcons.Add
+                )
+            }
+        }
 
         Spacer(Modifier.height(22.dp))
         SectionLabel("Ringkasan hari ini")
@@ -214,6 +251,136 @@ fun HomeScreen(
                     )
                 }
             }
+        }
+    }
+
+    if (showStartDialog) {
+        val suggestedSide = ReminderPolicy.suggestNextSide(
+            settings.autoSwitchSide,
+            settings.manualNextSide,
+            records.maxByOrNull { it.startTime }?.side
+        )
+        SingleChoiceDialog(
+            title = "Mulai menyusui",
+            options = Side.entries.map { side ->
+                side.label to if (side == suggestedSide) "Disarankan berikutnya" else null
+            },
+            selectedIndex = Side.entries.indexOf(suggestedSide),
+            onSelect = { index -> vm.startFeeding(Side.entries[index]) },
+            onDismiss = { showStartDialog = false }
+        )
+    }
+
+    if (showCancelDialog) {
+        SusuiDialog(
+            title = "Batalkan timer menyusui?",
+            onDismissRequest = { showCancelDialog = false },
+            content = {
+                Text(
+                    text = "Sesi yang sedang berjalan tidak akan dicatat. Catatan lain tidak terpengaruh.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.muted
+                )
+            },
+            actions = {
+                PrimaryButton(
+                    text = "Batalkan timer",
+                    onClick = {
+                        showCancelDialog = false
+                        vm.cancelFeeding()
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    container = colors.danger,
+                    contentColor = colors.onDanger
+                )
+                TextButton(
+                    onClick = { showCancelDialog = false },
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text("Lanjut menyusui", style = MaterialTheme.typography.labelLarge, color = colors.muted)
+                }
+            }
+        )
+    }
+}
+
+@Composable
+private fun ActiveFeedingCard(
+    startAt: Long,
+    currentSide: Side,
+    finalSide: Side,
+    now: Long,
+    onSwitch: () -> Unit,
+    onFinish: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sideChip = when {
+        currentSide == Side.BOTH -> Side.BOTH.label
+        finalSide == Side.BOTH -> "Kiri + kanan"
+        else -> currentSide.label
+    }
+    SusuiCard(
+        modifier = modifier,
+        color = colors.primaryContainer,
+        border = BorderStroke(1.dp, colors.primary.copy(alpha = 0.25f))
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            IconBadge(
+                icon = AppIcons.Clock,
+                tint = colors.onPrimaryContainer,
+                background = colors.surface.copy(alpha = 0.75f)
+            )
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = "MENYUSUI BERLANGSUNG",
+                    style = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.8.sp),
+                    color = colors.onPrimaryContainer.copy(alpha = 0.75f)
+                )
+                Text(
+                    text = FeedingTimer.formatElapsed(startAt, now),
+                    style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold),
+                    color = colors.onPrimaryContainer
+                )
+            }
+            Column(horizontalAlignment = Alignment.End) {
+                Pill(text = sideChip, container = colors.surface.copy(alpha = 0.85f), content = colors.onPrimaryContainer)
+                if (currentSide != Side.BOTH) {
+                    TextButton(
+                        onClick = onSwitch,
+                        contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp)
+                    ) {
+                        Text(
+                            text = "Ganti sisi",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = colors.onPrimaryContainer
+                        )
+                    }
+                }
+            }
+        }
+        if (FeedingTimer.isOverMax(startAt, now)) {
+            Spacer(Modifier.height(6.dp))
+            Text(
+                text = "Timer sudah lebih dari 4 jam. Saat disimpan, durasi dibatasi 240 menit.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.onPrimaryContainer
+            )
+        }
+        Spacer(Modifier.height(12.dp))
+        PrimaryButton(
+            text = "Selesai & simpan",
+            onClick = onFinish,
+            modifier = Modifier.fillMaxWidth(),
+            icon = AppIcons.Check
+        )
+        TextButton(onClick = onCancel, modifier = Modifier.fillMaxWidth()) {
+            Text(
+                text = "Batalkan timer",
+                style = MaterialTheme.typography.labelLarge,
+                color = colors.onPrimaryContainer.copy(alpha = 0.8f)
+            )
         }
     }
 }

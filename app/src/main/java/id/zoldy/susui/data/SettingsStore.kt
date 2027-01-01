@@ -44,7 +44,10 @@ class SettingsStore(context: Context) {
         appAutoUpdate = prefs.getBoolean(KEY_APP_AUTO, true),
         appLastChecked = prefs.getLong(KEY_APP_CHECKED, 0L),
         appSnoozeVersion = prefs.getInt(KEY_APP_SNOOZE_VERSION, 0),
-        appSnoozeUntil = prefs.getLong(KEY_APP_SNOOZE_UNTIL, 0L)
+        appSnoozeUntil = prefs.getLong(KEY_APP_SNOOZE_UNTIL, 0L),
+        activeFeedStart = prefs.getLong(KEY_ACTIVE_FEED_START, -1L).takeIf { it > 0L },
+        activeFeedSide = Side.fromKey(prefs.getString(KEY_ACTIVE_FEED_SIDE, null)),
+        activeFeedBoth = prefs.getBoolean(KEY_ACTIVE_FEED_BOTH, false)
     )
 
     private fun write(s: AppSettings) {
@@ -73,6 +76,9 @@ class SettingsStore(context: Context) {
             .putLong(KEY_APP_CHECKED, s.appLastChecked)
             .putInt(KEY_APP_SNOOZE_VERSION, s.appSnoozeVersion)
             .putLong(KEY_APP_SNOOZE_UNTIL, s.appSnoozeUntil)
+            .putLong(KEY_ACTIVE_FEED_START, s.activeFeedStart ?: -1L)
+            .putString(KEY_ACTIVE_FEED_SIDE, s.activeFeedSide?.name)
+            .putBoolean(KEY_ACTIVE_FEED_BOTH, s.activeFeedBoth)
             .apply()
     }
 
@@ -108,6 +114,25 @@ class SettingsStore(context: Context) {
         return s.appSnoozeVersion == versionCode && s.appSnoozeUntil > now
     }
 
+    // ---- Live feeding timer (persisted so it survives process death and reboot) ----
+
+    fun startFeeding(at: Long, side: Side) = update {
+        it.copy(activeFeedStart = at, activeFeedSide = side, activeFeedBoth = side == Side.BOTH)
+    }
+
+    fun switchFeedingSide() = update { s ->
+        val current = s.activeFeedSide
+        if (s.activeFeedStart == null || current == null || current == Side.BOTH) {
+            s
+        } else {
+            s.copy(activeFeedSide = FeedingTimer.otherSide(current), activeFeedBoth = true)
+        }
+    }
+
+    fun clearFeeding() = update {
+        it.copy(activeFeedStart = null, activeFeedSide = null, activeFeedBoth = false)
+    }
+
     companion object {
         const val PREFS_NAME = "susui_prefs"
         private const val KEY_REMINDER_ENABLED = "reminderEnabled"
@@ -134,5 +159,8 @@ class SettingsStore(context: Context) {
         private const val KEY_APP_CHECKED = "appLastChecked"
         private const val KEY_APP_SNOOZE_VERSION = "appSnoozeVersion"
         private const val KEY_APP_SNOOZE_UNTIL = "appSnoozeUntil"
+        private const val KEY_ACTIVE_FEED_START = "activeFeedStart"
+        private const val KEY_ACTIVE_FEED_SIDE = "activeFeedSide"
+        private const val KEY_ACTIVE_FEED_BOTH = "activeFeedBoth"
     }
 }

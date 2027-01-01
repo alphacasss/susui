@@ -46,11 +46,17 @@ class AppUpdateManager(
     private val _state = MutableStateFlow(AppUpdateState(lastChecked = settings.state.value.appLastChecked))
     val state: StateFlow<AppUpdateState> = _state.asStateFlow()
 
+    /** Wall time of the last failed automatic/manual check, used for the short retry backoff. */
+    @Volatile
+    private var lastFailureAt: Long = 0L
+
     fun autoCheckIfDue() {
         val s = settings.state.value
-        if (s.appAutoUpdate && UpdatePolicy.shouldAutoCheck(true, s.appLastChecked, clock(), force = false)) {
-            launchCheck(showErrors = false)
-        }
+        if (!s.appAutoUpdate) return
+        val now = clock()
+        if (!UpdatePolicy.shouldAutoCheck(true, s.appLastChecked, now, force = false)) return
+        if (!UpdatePolicy.shouldRetryAfterFailure(lastFailureAt, now)) return
+        launchCheck(showErrors = false)
     }
 
     fun checkNow() = launchCheck(showErrors = true)
@@ -60,21 +66,25 @@ class AppUpdateManager(
         if (snapshot.checking || snapshot.downloading) return
         _state.update { it.copy(checking = true, upToDate = false, message = null) }
         scope.launch {
-            val now = clock()
+            val startedAt = clock()
             val release = withContext(Dispatchers.IO) {
                 runCatching { checker.checkLatest() }.getOrNull()
             }
-            settings.setAppLastChecked(now)
             if (release == null) {
+                // Transient failure (offline, timeout, rate limit): do NOT mark the daily check as done,
+                // so the next foreground retries after RETRY_MS instead of waiting a full 24 hours.
+                lastFailureAt = startedAt
                 _state.update {
                     it.copy(
                         checking = false,
-                        lastChecked = now,
                         message = if (showErrors) MSG_CHECK_FAILED else null
                     )
                 }
                 return@launch
             }
+            lastFailureAt = 0L
+            val now = clock()
+            settings.setAppLastChecked(now)
             if (Version.isNewer(release.versionCode, currentVersionCode)) {
                 val snoozed = settings.isAppVersionSnoozed(release.versionCode, now)
                 _state.update {

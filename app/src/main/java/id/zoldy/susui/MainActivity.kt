@@ -23,7 +23,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
-        (application as SusuiApplication).onAppForegrounded()
         if (savedInstanceState == null) handleIntent(intent)
         setContent {
             val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -31,6 +30,13 @@ class MainActivity : ComponentActivity() {
                 SusuiRoot(vm = viewModel, events = events)
             }
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // Re-evaluated on every foreground so a missed/failed daily update check can retry
+        // without waiting for the process to be killed and restarted.
+        (application as SusuiApplication).onAppForegrounded()
     }
 
     override fun onNewIntent(intent: Intent) {

@@ -10,6 +10,7 @@ import id.zoldy.susui.data.BackupCodec
 import id.zoldy.susui.data.BackupFormatException
 import id.zoldy.susui.data.EncyclopediaDomain
 import id.zoldy.susui.data.FeedingRecord
+import id.zoldy.susui.data.FeedingTimer
 import id.zoldy.susui.data.Side
 import id.zoldy.susui.data.SoundTone
 import id.zoldy.susui.data.TextScale
@@ -178,6 +179,40 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         container.appScope.launch {
             runCatching { container.notificationHelper.ensureChannels(snapshot) }
         }
+    }
+
+    // ---- Live feeding timer ----
+
+    fun startFeeding(side: Side) {
+        val snapshot = container.settings.state.value
+        if (snapshot.activeFeedStart != null) return
+        container.settings.startFeeding(System.currentTimeMillis(), side)
+        emit("Timer menyusui dimulai · ${side.label}")
+    }
+
+    fun switchFeedingSide() {
+        val snapshot = container.settings.state.value
+        val current = snapshot.activeFeedSide ?: return
+        if (snapshot.activeFeedStart == null || current == Side.BOTH) return
+        val next = FeedingTimer.otherSide(current)
+        container.settings.switchFeedingSide()
+        emit("Pindah ke ${next.label}")
+    }
+
+    /** Stops the timer and saves the session as a feeding record (which also reschedules the reminder). */
+    fun finishFeeding() {
+        val snapshot = container.settings.state.value
+        val start = snapshot.activeFeedStart ?: return
+        val side = FeedingTimer.finalSide(snapshot.activeFeedSide ?: Side.LEFT, snapshot.activeFeedBoth)
+        val minutes = FeedingTimer.durationMinutes(start, System.currentTimeMillis())
+        container.settings.clearFeeding()
+        saveRecord(id = null, side = side, startTime = start, durationMinutes = minutes)
+    }
+
+    fun cancelFeeding() {
+        if (container.settings.state.value.activeFeedStart == null) return
+        container.settings.clearFeeding()
+        emit("Timer menyusui dibatalkan")
     }
 
     // ---- Appearance & encyclopedia ----

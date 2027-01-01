@@ -11,7 +11,7 @@ class SusuiApplication : Application() {
         container = AppContainer(this)
     }
 
-    /** Called by the activity once the UI is up; safe to call many times. */
+    /** Called by the activity on every onResume; safe to call many times. */
     fun onAppForegrounded() {
         container.scheduleAutoChecks()
     }

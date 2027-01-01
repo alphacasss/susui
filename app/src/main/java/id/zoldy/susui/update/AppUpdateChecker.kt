@@ -9,9 +9,13 @@ class AppUpdateChecker(
     private val repo: String,
     private val token: String = "",
     private val apiBase: String = "https://api.github.com",
+    private val webBase: String = "https://github.com",
     private val openConnection: (String) -> HttpURLConnection = { URL(it).openConnection() as HttpURLConnection }
 ) {
-    fun checkLatest(): ReleaseInfo? {
+    /** Tries the API (for release notes), then falls back to the github.com redirect (no API quota). */
+    fun checkLatest(): ReleaseInfo? = checkApi() ?: checkLatestRedirect()
+
+    private fun checkApi(): ReleaseInfo? {
         val slug = repo.trim().trim('/')
         if (slug.isEmpty()) return null
         val url = "${apiBase.trimEnd('/')}/repos/$slug/releases/latest"
@@ -30,6 +34,36 @@ class AppUpdateChecker(
             if (connection.responseCode != 200) return null
             val body = connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
             ReleaseParser.parse(body)
+        } catch (e: IOException) {
+            null
+        } catch (e: RuntimeException) {
+            null
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    /**
+     * Fallback for API failures (rate limit, 5xx, blocked API): github.com/<repo>/releases/latest
+     * redirects to the newest published tag, which works without a token or API quota.
+     */
+    private fun checkLatestRedirect(): ReleaseInfo? {
+        val slug = repo.trim().trim('/')
+        if (slug.isEmpty()) return null
+        val url = "${webBase.trimEnd('/')}/$slug/releases/latest"
+        var connection: HttpURLConnection? = null
+        return try {
+            connection = openConnection(url).apply {
+                requestMethod = "GET"
+                connectTimeout = 10_000
+                readTimeout = 15_000
+                instanceFollowRedirects = false
+                setRequestProperty("Accept", "text/html")
+                setRequestProperty("User-Agent", "Susui")
+            }
+            val code = connection.responseCode
+            if (code !in 300..399) return null
+            ReleaseParser.parseLatestRedirect(connection.getHeaderField("Location"), slug)
         } catch (e: IOException) {
             null
         } catch (e: RuntimeException) {

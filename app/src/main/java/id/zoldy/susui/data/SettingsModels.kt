@@ -47,5 +47,8 @@ data class AppSettings(
     val appAutoUpdate: Boolean = true,
     val appLastChecked: Long = 0L,
     val appSnoozeVersion: Int = 0,
-    val appSnoozeUntil: Long = 0L
+    val appSnoozeUntil: Long = 0L,
+    val activeFeedStart: Long? = null,
+    val activeFeedSide: Side? = null,
+    val activeFeedBoth: Boolean = false
 )

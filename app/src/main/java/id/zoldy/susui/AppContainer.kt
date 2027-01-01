@@ -32,22 +32,24 @@ class AppContainer(context: Context) {
     val appUpdateManager: AppUpdateManager =
         AppUpdateManager(context, settings, appScope, BuildConfig.UPDATE_REPO, BuildConfig.GITHUB_TOKEN)
 
-    private val autoChecksStarted = AtomicBoolean(false)
+    private val oneTimeSetupStarted = AtomicBoolean(false)
 
     /**
-     * Runs once per process: keeps notification channels in sync, re-arms the alarm if it was lost,
-     * and performs the daily content and app update checks in the background.
+     * Called every time the UI comes to the foreground. One-time setup runs once per process
+     * (notification channels, re-arm the alarm if it was lost); the daily app and content update
+     * checks are re-evaluated on each foreground and only hit the network when actually due.
      */
     fun scheduleAutoChecks() {
-        if (!autoChecksStarted.compareAndSet(false, true)) return
         appScope.launch {
-            val snapshot = settings.state.value
-            runCatching { notificationHelper.ensureChannels(snapshot) }
-            runCatching {
-                if (snapshot.reminderEnabled) {
-                    if (snapshot.nextReminderAt == null) coordinator.refreshNow() else coordinator.rescheduleAfterBoot()
-                } else {
-                    coordinator.refreshNow()
+            if (oneTimeSetupStarted.compareAndSet(false, true)) {
+                val snapshot = settings.state.value
+                runCatching { notificationHelper.ensureChannels(snapshot) }
+                runCatching {
+                    if (snapshot.reminderEnabled) {
+                        if (snapshot.nextReminderAt == null) coordinator.refreshNow() else coordinator.rescheduleAfterBoot()
+                    } else {
+                        coordinator.refreshNow()
+                    }
                 }
             }
             runCatching { appUpdateManager.autoCheckIfDue() }

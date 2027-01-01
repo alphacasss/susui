@@ -41,6 +41,15 @@ class UpdatePolicyTest {
         assertTrue(UpdatePolicy.shouldAutoCheck(true, 1000L + day - 1, 1000L + day, force = true))
     }
 
+    @Test fun failedCheckRetriesAfterShortBackoff() {
+        val now = 10_000_000L
+        assertTrue(UpdatePolicy.shouldRetryAfterFailure(0L, now))
+        assertFalse(UpdatePolicy.shouldRetryAfterFailure(now - 1L, now))
+        assertFalse(UpdatePolicy.shouldRetryAfterFailure(now - UpdatePolicy.RETRY_MS + 1L, now))
+        assertTrue(UpdatePolicy.shouldRetryAfterFailure(now - UpdatePolicy.RETRY_MS, now))
+        assertTrue(UpdatePolicy.shouldRetryAfterFailure(now + 5_000L, now))
+    }
+
     @Test fun offerRequiresNewerAndNotSnoozed() {
         assertTrue(UpdatePolicy.shouldOffer(10100, 10000, false))
         assertFalse(UpdatePolicy.shouldOffer(10100, 10000, true))
