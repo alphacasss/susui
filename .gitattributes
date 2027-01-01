@@ -1,0 +1,9 @@
+# Konten pembaruan diverifikasi dengan SHA-256 byte mentah. Paksa LF agar hash file di repo
+# sama dengan hash file yang diunduh aplikasi dari raw.githubusercontent.com.
+content-pack/* text eol=lf
+app/src/main/assets/content/* text eol=lf
+*.bat text eol=crlf
+gradlew text eol=lf
+*.png binary
+*.ttf binary
+*.jks binary
