@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 164">
+  <g transform="translate(-2.5 0) translate(120 82) scale(0.975) translate(-120 -82)">
+  <!-- backdrop -->
+  <ellipse cx="120" cy="84" rx="110" ry="68" fill="#FFF7F1"/>
+  <circle cx="210" cy="32" r="20" fill="#FBE3DC"/>
+  <circle cx="28" cy="132" r="14" fill="#DCE7D8"/>
+
+  <!-- breast -->
+  <path d="M12 24 C58 10 106 24 126 60 C140 90 126 132 84 148 C58 157 28 152 12 146 Z" fill="#F4C7A8"/>
+  <path d="M26 44 C44 34 68 32 86 40" fill="none" stroke="#F9E2D8" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="96" cy="84" rx="30" ry="34" fill="#D9946F"/>
+
+  <!-- baby head -->
+  <ellipse cx="178" cy="84" rx="48" ry="50" fill="#F7D0AE"/>
+  <path d="M142 64 C146 34 182 23 210 39 C223 47 228 62 227 84 C220 64 198 50 166 54 C156 56 148 59 142 64 Z" fill="#6A4738"/>
+
+  <!-- wide-open mouth cavity -->
+  <path d="M164 85 C150 74 136 64 124 58 C112 66 104 76 106 90 C108 102 112 110 116 118 C134 112 150 98 164 87 Z" fill="#7C3B31"/>
+
+  <!-- areola drawn deep into the mouth with nipple -->
+  <path d="M104 66 C118 62 144 74 160 86 C144 96 122 110 104 108 Z" fill="#D9946F"/>
+  <ellipse cx="142" cy="86" rx="9" ry="10" fill="#C47F63"/>
+
+  <!-- flanged lips: upper short, lower long over the breast -->
+  <path d="M163 83 C150 70 134 58 118 54 C113 53 111 59 116 62 C132 68 148 78 161 88 Z" fill="#E8A087"/>
+  <path d="M162 84 C150 91 136 98 122 103 C110 106 98 107 88 108 C82 109 81 116 88 118 C100 122 114 122 128 117 C146 110 158 100 166 90 Z" fill="#E8A087"/>
+  <path d="M158 78 C146 66 132 58 119 56" fill="none" stroke="#F4B3A6" stroke-width="2.8" stroke-linecap="round"/>
+  <path d="M100 116 C116 118 134 110 148 99" fill="none" stroke="#F4B3A6" stroke-width="2.8" stroke-linecap="round"/>
+
+  <!-- face details -->
+  <path d="M168 58 Q177 54 186 59" fill="none" stroke="#6A4738" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>
+  <path d="M169 70 Q177 76 185 70" fill="none" stroke="#3A2823" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="197" cy="97" r="7.5" fill="#F4B3A6" opacity=".85"/>
+  <path d="M150 67 Q155 63 160 67" fill="none" stroke="#D9946F" stroke-width="2.6" stroke-linecap="round"/>
+  </g>
+</svg>

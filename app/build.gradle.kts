@@ -1,0 +1,123 @@
+import java.util.Properties
+import org.gradle.jvm.toolchain.JavaLanguageVersion
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.plugin.compose")
+    id("com.google.devtools.ksp")
+}
+
+val localProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.exists()) localFile.inputStream().use { load(it) }
+}
+val githubToken = localProperties.getProperty("github.token", "")
+val updateRepo = localProperties.getProperty("susui.update.repo", "alphacasss/susui")
+val contentBaseUrl = localProperties.getProperty(
+    "susui.content.baseUrl",
+    "https://raw.githubusercontent.com/$updateRepo/main/content-pack/"
+)
+val ksKeystorePath = rootProject.file("keystore/susui.jks")
+val ksStorePassword = localProperties.getProperty("keystore.password", "")
+val ksAlias = localProperties.getProperty("keystore.alias", "susui")
+val ksKeyPassword = localProperties.getProperty("keystore.alias.password", "").ifBlank { ksStorePassword }
+val hasReleaseKeystore = ksStorePassword.isNotBlank() && ksKeystorePath.exists()
+
+fun String.escaped(): String =
+    replace("\\", "\\\\").replace("\"", "\\\"").replace("\n", "\\n").replace("\r", "")
+
+android {
+    namespace = "id.zoldy.susui"
+    compileSdk = 36
+
+    defaultConfig {
+        applicationId = "id.zoldy.susui"
+        minSdk = 26
+        targetSdk = 35
+        versionCode = 10000
+        versionName = "1.0.0"
+        buildConfigField("String", "GITHUB_TOKEN", "\"${githubToken.escaped()}\"")
+        buildConfigField("String", "UPDATE_REPO", "\"${updateRepo.escaped()}\"")
+        buildConfigField("String", "CONTENT_BASE_URL", "\"${contentBaseUrl.escaped()}\"")
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    signingConfigs {
+        create("release") {
+            if (hasReleaseKeystore) {
+                storeFile = ksKeystorePath
+                storePassword = ksStorePassword
+                keyAlias = ksAlias
+                keyPassword = ksKeyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            signingConfig = if (hasReleaseKeystore) signingConfigs.getByName("release") else signingConfigs.getByName("debug")
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+
+    testOptions {
+        unitTests.isReturnDefaultValues = true
+    }
+}
+
+java {
+    toolchain {
+        languageVersion.set(JavaLanguageVersion.of(17))
+    }
+}
+
+dependencies {
+    implementation(platform("androidx.compose:compose-bom:2024.10.01"))
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.activity:activity-compose:1.9.3")
+    implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-core")
+    implementation("androidx.navigation:navigation-compose:2.8.4")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+
+    implementation("androidx.room:room-runtime:2.7.1")
+    implementation("androidx.room:room-ktx:2.7.1")
+    ksp("androidx.room:room-compiler:2.7.1")
+
+    debugImplementation("androidx.compose.ui:ui-tooling")
+
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+}

@@ -1,0 +1,184 @@
+package id.zoldy.susui.update
+
+import android.content.Context
+import android.content.Intent
+import android.net.Uri
+import id.zoldy.susui.BuildConfig
+import id.zoldy.susui.data.SettingsStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.File
+import java.io.IOException
+
+data class AppUpdateState(
+    val checking: Boolean = false,
+    val downloading: Boolean = false,
+    val progress: Int = 0,
+    val available: ReleaseInfo? = null,
+    val dialogVisible: Boolean = false,
+    val upToDate: Boolean = false,
+    val lastChecked: Long = 0L,
+    val message: String? = null
+)
+
+/** Coordinates checking GitHub Releases, downloading, and handing the APK to the system installer. */
+class AppUpdateManager(
+    context: Context,
+    private val settings: SettingsStore,
+    private val scope: CoroutineScope,
+    private val repo: String,
+    private val token: String,
+    private val currentVersionCode: Int = BuildConfig.VERSION_CODE,
+    private val clock: () -> Long = { System.currentTimeMillis() },
+    private val checker: AppUpdateChecker = AppUpdateChecker(repo, token),
+    private val installer: ApkInstaller = ApkInstaller(context.applicationContext),
+    private val download: (String, String, File, (Int) -> Unit) -> File = { url, tok, file, progress ->
+        ApkDownload.downloadTo(url, tok, file, onProgress = progress)
+    }
+) {
+    private val appContext = context.applicationContext
+    private val _state = MutableStateFlow(AppUpdateState(lastChecked = settings.state.value.appLastChecked))
+    val state: StateFlow<AppUpdateState> = _state.asStateFlow()
+
+    fun autoCheckIfDue() {
+        val s = settings.state.value
+        if (s.appAutoUpdate && UpdatePolicy.shouldAutoCheck(true, s.appLastChecked, clock(), force = false)) {
+            launchCheck(showErrors = false)
+        }
+    }
+
+    fun checkNow() = launchCheck(showErrors = true)
+
+    private fun launchCheck(showErrors: Boolean) {
+        val snapshot = _state.value
+        if (snapshot.checking || snapshot.downloading) return
+        _state.update { it.copy(checking = true, upToDate = false, message = null) }
+        scope.launch {
+            val now = clock()
+            val release = withContext(Dispatchers.IO) {
+                runCatching { checker.checkLatest() }.getOrNull()
+            }
+            settings.setAppLastChecked(now)
+            if (release == null) {
+                _state.update {
+                    it.copy(
+                        checking = false,
+                        lastChecked = now,
+                        message = if (showErrors) MSG_CHECK_FAILED else null
+                    )
+                }
+                return@launch
+            }
+            if (Version.isNewer(release.versionCode, currentVersionCode)) {
+                val snoozed = settings.isAppVersionSnoozed(release.versionCode, now)
+                _state.update {
+                    it.copy(
+                        checking = false,
+                        lastChecked = now,
+                        available = release,
+                        dialogVisible = UpdatePolicy.shouldOffer(release.versionCode, currentVersionCode, snoozed),
+                        upToDate = false,
+                        message = null
+                    )
+                }
+            } else {
+                _state.update {
+                    it.copy(
+                        checking = false,
+                        lastChecked = now,
+                        available = null,
+                        dialogVisible = false,
+                        upToDate = true,
+                        message = null
+                    )
+                }
+            }
+        }
+    }
+
+    fun download() {
+        val release = _state.value.available ?: return
+        val snapshot = _state.value
+        if (snapshot.checking || snapshot.downloading) return
+        _state.update {
+            it.copy(downloading = true, progress = 0, dialogVisible = false, message = null, upToDate = false)
+        }
+        scope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val file = download(release.apkUrl, token, installer.targetFile()) { percent ->
+                        _state.update { it.copy(progress = percent.coerceIn(0, 100)) }
+                    }
+                    if (!installer.verifyApk(file, release.versionCode)) {
+                        file.delete()
+                        throw IOException("APK tidak sesuai dengan rilis.")
+                    }
+                    if (!installer.canRequestInstall()) {
+                        installer.requestInstallPermission()
+                        Outcome.NEEDS_PERMISSION
+                    } else if (installer.installFile(file)) {
+                        Outcome.INSTALL_STARTED
+                    } else {
+                        Outcome.FAILED
+                    }
+                }.getOrElse { Outcome.FAILED }
+            }
+            _state.update {
+                it.copy(
+                    downloading = false,
+                    progress = if (outcome == Outcome.INSTALL_STARTED) 100 else it.progress,
+                    message = when (outcome) {
+                        Outcome.NEEDS_PERMISSION -> MSG_NEEDS_PERMISSION
+                        Outcome.INSTALL_STARTED -> MSG_INSTALL_STARTED
+                        Outcome.FAILED -> MSG_DOWNLOAD_FAILED
+                    }
+                )
+            }
+        }
+    }
+
+    fun snooze() {
+        val release = _state.value.available ?: return
+        settings.snoozeAppVersion(release.versionCode, clock() + UpdatePolicy.SNOOZE_MS)
+        _state.update { it.copy(dialogVisible = false) }
+    }
+
+    /** Closing the dialog never snoozes; the next auto check may offer the release again. */
+    fun dismiss() {
+        _state.update { it.copy(dialogVisible = false) }
+    }
+
+    fun openReleasePage() {
+        val release = _state.value.available
+        val url = release?.releaseUrl?.takeIf { it.isNotBlank() }
+            ?: "https://github.com/${repo.trim().trim('/')}/releases/latest"
+        _state.update { it.copy(dialogVisible = false) }
+        runCatching {
+            appContext.startActivity(
+                Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            )
+        }.onFailure {
+            _state.update { it.copy(message = MSG_NO_BROWSER) }
+        }
+    }
+
+    fun clearMessage() {
+        _state.update { it.copy(message = null) }
+    }
+
+    private enum class Outcome { NEEDS_PERMISSION, INSTALL_STARTED, FAILED }
+
+    companion object {
+        const val MSG_CHECK_FAILED = "Tidak dapat memeriksa pembaruan"
+        const val MSG_NEEDS_PERMISSION = "Izinkan pemasangan dari sumber ini, lalu tekan Unduh & pasang lagi."
+        const val MSG_INSTALL_STARTED = "Lanjutkan pemasangan di dialog sistem."
+        const val MSG_DOWNLOAD_FAILED = "Unduhan gagal. Coba lagi atau buka di GitHub."
+        const val MSG_NO_BROWSER = "Tidak ada peramban untuk membuka GitHub."
+    }
+}

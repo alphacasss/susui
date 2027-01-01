@@ -1,0 +1,306 @@
+package id.zoldy.susui
+
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.viewModelScope
+import id.zoldy.susui.data.BackupCodec
+import id.zoldy.susui.data.BackupFormatException
+import id.zoldy.susui.data.EncyclopediaDomain
+import id.zoldy.susui.data.FeedingRecord
+import id.zoldy.susui.data.Side
+import id.zoldy.susui.data.SoundTone
+import id.zoldy.susui.data.TextScale
+import id.zoldy.susui.data.ThemeMode
+import id.zoldy.susui.encyclopedia.Article
+import id.zoldy.susui.encyclopedia.ContentUpdateResult
+import id.zoldy.susui.encyclopedia.EncyclopediaContent
+import id.zoldy.susui.reminder.ReminderPolicy
+import id.zoldy.susui.ui.UiMessage
+import id.zoldy.susui.update.AppUpdateState
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+
+/** Single view model for the whole app: records, settings, encyclopedia content, and update state all live here. */
+class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
+    private val container = app.container
+    private val appContext = app.applicationContext
+
+    val settings = container.settings.state
+    val records: StateFlow<List<FeedingRecord>> = container.feedingRepository.records
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+    val content: StateFlow<EncyclopediaContent> = container.encyclopediaRepository.content
+    val appUpdate: StateFlow<AppUpdateState> = container.appUpdateManager.state
+
+    private val _messages = MutableSharedFlow<UiMessage>(extraBufferCapacity = 8)
+    val messages: SharedFlow<UiMessage> = _messages.asSharedFlow()
+
+    private val _contentChecking = MutableStateFlow(false)
+    val contentChecking: StateFlow<Boolean> = _contentChecking.asStateFlow()
+
+    private fun emit(message: UiMessage) {
+        _messages.tryEmit(message)
+    }
+
+    private fun emit(text: String) = emit(UiMessage(text))
+
+    // ---- Records ----
+
+    fun saveRecord(id: Long?, side: Side, startTime: Long, durationMinutes: Int?) {
+        viewModelScope.launch {
+            val existing = if (id != null) records.value.firstOrNull { it.id == id } else null
+            val record = FeedingRecord(
+                id = id ?: 0L,
+                startTime = startTime,
+                side = side,
+                durationMinutes = durationMinutes,
+                createdAt = existing?.createdAt ?: System.currentTimeMillis()
+            )
+            val saved = runCatching {
+                if (id == null) container.feedingRepository.add(record) else container.feedingRepository.update(record)
+            }
+            if (saved.isFailure) {
+                emit("Gagal menyimpan catatan")
+                return@launch
+            }
+            container.coordinator.refreshNow()
+            val s = container.settings.state.value
+            val next = s.nextReminderAt
+            emit(
+                if (s.reminderEnabled && next != null) {
+                    "Catatan tersimpan. Pengingat berikutnya pukul ${ReminderPolicy.formatClock(next)}"
+                } else {
+                    "Catatan tersimpan."
+                }
+            )
+        }
+    }
+
+    fun deleteRecord(record: FeedingRecord, withUndo: Boolean = true) {
+        viewModelScope.launch {
+            val deleted = runCatching { container.feedingRepository.delete(record) }
+            if (deleted.isFailure) {
+                emit("Gagal menghapus catatan")
+                return@launch
+            }
+            container.coordinator.refreshNow()
+            if (withUndo) {
+                emit(UiMessage("Catatan dihapus", actionLabel = "Urungkan", action = { undoDelete(record) }))
+            } else {
+                emit("Catatan dihapus")
+            }
+        }
+    }
+
+    fun undoDelete(record: FeedingRecord) {
+        viewModelScope.launch {
+            val restored = runCatching { container.feedingRepository.add(record) }
+            if (restored.isFailure) {
+                emit("Gagal mengembalikan catatan")
+                return@launch
+            }
+            container.coordinator.refreshNow()
+            emit("Catatan dikembalikan")
+        }
+    }
+
+    fun deleteAllRecords() {
+        viewModelScope.launch {
+            val deleted = runCatching { container.feedingRepository.deleteAll() }
+            if (deleted.isFailure) {
+                emit("Gagal menghapus catatan")
+                return@launch
+            }
+            container.coordinator.refreshNow()
+            emit("Semua catatan dihapus")
+        }
+    }
+
+    // ---- Reminder settings ----
+
+    fun setReminderEnabled(enabled: Boolean) {
+        container.settings.setReminderEnabled(enabled)
+        viewModelScope.launch {
+            container.coordinator.refreshNow()
+        }
+    }
+
+    fun setInterval(minutes: Int) {
+        container.settings.setIntervalMinutes(minutes)
+        viewModelScope.launch {
+            container.coordinator.refreshNow()
+        }
+    }
+
+    fun setAutoSwitchSide(enabled: Boolean) {
+        container.settings.setAutoSwitchSide(enabled)
+    }
+
+    fun setManualNextSide(side: Side) {
+        container.settings.setManualNextSide(side)
+    }
+
+    fun setSoundTone(tone: SoundTone) {
+        container.settings.setSoundTone(tone)
+        refreshChannels()
+    }
+
+    fun setVibration(enabled: Boolean) {
+        container.settings.setVibrationEnabled(enabled)
+        refreshChannels()
+    }
+
+    fun setQuietHoursEnabled(enabled: Boolean) {
+        container.settings.setQuietHoursEnabled(enabled)
+        viewModelScope.launch {
+            container.coordinator.rescheduleAfterBoot()
+        }
+    }
+
+    fun setQuietHours(startMinute: Int, endMinute: Int) {
+        container.settings.setQuietHours(startMinute, endMinute)
+    }
+
+    private fun refreshChannels() {
+        val snapshot = container.settings.state.value
+        container.appScope.launch {
+            runCatching { container.notificationHelper.ensureChannels(snapshot) }
+        }
+    }
+
+    // ---- Appearance & encyclopedia ----
+
+    fun setTheme(mode: ThemeMode) = container.settings.setThemeMode(mode)
+
+    fun setTextScale(scale: TextScale) = container.settings.setTextScale(scale)
+
+    fun setDomain(domain: EncyclopediaDomain) = container.settings.setEncyclopediaDomain(domain)
+
+    // ---- Content updates ----
+
+    fun setContentAutoUpdate(enabled: Boolean) = container.settings.setContentAutoUpdate(enabled)
+
+    fun setContentWifiOnly(enabled: Boolean) = container.settings.setContentWifiOnly(enabled)
+
+    fun refreshContentNow() {
+        if (_contentChecking.value) return
+        _contentChecking.value = true
+        viewModelScope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching { container.contentUpdateManager.checkNow() }
+                    .getOrElse { ContentUpdateResult.Failed(it.message ?: "unexpected") }
+            }
+            _contentChecking.value = false
+            emit(
+                when (result) {
+                    is ContentUpdateResult.Updated -> "Konten diperbarui ke v${result.version}"
+                    ContentUpdateResult.UpToDate, ContentUpdateResult.Skipped -> "Konten sudah versi terbaru"
+                    ContentUpdateResult.NotConfigured -> "Pembaruan konten belum diatur"
+                    is ContentUpdateResult.Failed -> "Belum dapat terhubung. Konten yang ada tetap dipakai"
+                }
+            )
+        }
+    }
+
+    // ---- App updates ----
+
+    fun setAppAutoUpdate(enabled: Boolean) = container.settings.setAppAutoUpdate(enabled)
+
+    fun checkAppUpdateNow() = container.appUpdateManager.checkNow()
+
+    fun downloadAppUpdate() = container.appUpdateManager.download()
+
+    fun snoozeAppUpdate() = container.appUpdateManager.snooze()
+
+    fun dismissAppUpdate() = container.appUpdateManager.dismiss()
+
+    fun openReleasePage() = container.appUpdateManager.openReleasePage()
+
+    fun clearAppUpdateMessage() = container.appUpdateManager.clearMessage()
+
+    // ---- Backup & restore ----
+
+    fun exportBackup(uri: Uri) {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val all = container.feedingRepository.getAll()
+                    val json = BackupCodec.encode(all, System.currentTimeMillis())
+                    val stream = appContext.contentResolver.openOutputStream(uri, "wt")
+                        ?: throw IOException("stream")
+                    stream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
+                    all.size
+                }
+            }
+            emit(if (outcome.isSuccess) "Cadangan tersimpan · ${outcome.getOrThrow()} catatan" else "Gagal menyimpan cadangan")
+        }
+    }
+
+    fun importBackup(uri: Uri) {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val stream = appContext.contentResolver.openInputStream(uri) ?: throw BackupFormatException("File tidak dapat dibuka.")
+                    val text = stream.use { it.readBytes().toString(Charsets.UTF_8) }
+                    val decoded = BackupCodec.decode(text)
+                    val now = System.currentTimeMillis()
+                    val restored = decoded.map { FeedingRecord(startTime = it.startTime, side = it.side, durationMinutes = it.durationMinutes, createdAt = now) }
+                    container.feedingRepository.replaceAll(restored)
+                    restored.size
+                }
+            }
+            if (outcome.isSuccess) {
+                container.coordinator.refreshNow()
+                emit("${outcome.getOrThrow()} catatan dipulihkan")
+            } else {
+                emit(if (outcome.exceptionOrNull() is BackupFormatException) "File cadangan tidak dikenali" else "Gagal memulihkan cadangan")
+            }
+        }
+    }
+
+    // ---- Alarm actions ----
+
+    fun onAlarmOpened() {
+        container.notificationHelper.cancelReminder()
+    }
+
+    fun snoozeReminderFromAlarm() {
+        container.notificationHelper.cancelReminder()
+        container.coordinator.onSnoozeRequested()
+        emit("Pengingat ditunda 15 menit")
+    }
+
+    /** Re-arms the alarm after the user returns from system settings (exact alarm permission may have changed). */
+    fun onPermissionsChanged() {
+        viewModelScope.launch(Dispatchers.IO) {
+            runCatching { container.coordinator.rescheduleAfterBoot() }
+        }
+    }
+
+    // ---- Helpers for screens ----
+
+    fun articlesByQuery(query: String): List<Article> =
+        id.zoldy.susui.encyclopedia.EncyclopediaSearch.search(content.value.articles, query)
+
+    companion object {
+        fun factory(app: SusuiApplication): ViewModelProvider.Factory = object : ViewModelProvider.Factory {
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                if (modelClass.isAssignableFrom(SusuiViewModel::class.java)) return SusuiViewModel(app) as T
+                throw IllegalArgumentException("Unknown ViewModel: ${modelClass.name}")
+            }
+        }
+    }
+}

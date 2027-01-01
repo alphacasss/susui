@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- backdrop -->
+  <circle cx="240" cy="152" r="126" fill="#FFF7F1"/>
+  <circle cx="76" cy="66" r="30" fill="#DCE7D8"/>
+  <circle cx="412" cy="64" r="26" fill="#FBE3DC"/>
+  <path d="M28 272 C36 250 54 238 72 236 C68 254 52 268 28 272 Z" fill="#9DB59B"/>
+  <circle cx="42" cy="118" r="7" fill="#F4B3A6" opacity=".65"/>
+  <circle cx="446" cy="114" r="7" fill="#F2C879"/>
+
+  <!-- changing mat -->
+  <rect x="48" y="58" width="384" height="198" rx="38" fill="#DCE7D8"/>
+  <rect x="62" y="72" width="356" height="170" rx="28" fill="#FFF9F2"/>
+
+  <!-- baby legs and feet -->
+  <path d="M340 132 C362 126 378 118 392 112" fill="none" stroke="#F7D0AE" stroke-width="24" stroke-linecap="round"/>
+  <path d="M340 168 C362 174 378 182 392 188" fill="none" stroke="#F7D0AE" stroke-width="24" stroke-linecap="round"/>
+  <ellipse cx="398" cy="108" rx="15" ry="11.5" transform="rotate(-22 398 108)" fill="#F7D0AE"/>
+  <ellipse cx="398" cy="192" rx="15" ry="11.5" transform="rotate(22 398 192)" fill="#F7D0AE"/>
+  <path d="M399 98 Q407 101 410 109 M399 202 Q407 199 410 191" fill="none" stroke="#E8AE8A" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+
+  <!-- baby arms and hands -->
+  <path d="M208 120 C228 106 246 101 258 99" fill="none" stroke="#F7D0AE" stroke-width="24" stroke-linecap="round"/>
+  <path d="M208 180 C228 194 246 199 258 201" fill="none" stroke="#F7D0AE" stroke-width="24" stroke-linecap="round"/>
+  <circle cx="263" cy="98" r="13.5" fill="#F7D0AE"/>
+  <circle cx="263" cy="202" r="13.5" fill="#F7D0AE"/>
+  <path d="M260 93 Q265 96 268 101 M260 207 Q265 204 268 199" fill="none" stroke="#E8AE8A" stroke-width="2.5" stroke-linecap="round" opacity=".75"/>
+
+  <!-- baby torso -->
+  <rect x="172" y="110" width="124" height="80" rx="38" fill="#F7D0AE"/>
+  <path d="M198 150 Q206 154 214 150" fill="none" stroke="#E8AE8A" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+
+  <!-- diaper folded below the stump -->
+  <rect x="272" y="104" width="82" height="92" rx="26" fill="#FFFFFF" stroke="#F0D7C7" stroke-width="2.5"/>
+  <rect x="270" y="106" width="22" height="88" rx="11" fill="#DCE7D8" stroke="#9DB59B" stroke-width="2"/>
+  <path d="M328 146 C332 138 340 138 344 144 C338 148 332 150 328 146 Z" fill="#9DB59B"/>
+  <path d="M326 152 C332 150 338 152 340 158 C334 160 328 158 326 152 Z" fill="#6D8D73"/>
+
+  <!-- cord stump -->
+  <ellipse cx="246" cy="158" rx="16" ry="6" fill="#E8AE8A" opacity=".65"/>
+  <path d="M236 156 C236 144 242 134 250 130 C258 134 262 146 258 158 C250 164 241 163 236 156 Z" fill="#D9946F"/>
+  <path d="M242 151 Q244 142 249 137" fill="none" stroke="#E8AE8A" stroke-width="2.6" stroke-linecap="round" opacity=".8"/>
+  <g transform="rotate(-28 250 132)">
+    <rect x="233" y="127" width="34" height="10" rx="5" fill="#6D8D73"/>
+    <circle cx="263" cy="132" r="5.5" fill="#9DB59B"/>
+  </g>
+  <path d="M222 118 l2.8 7 7 2.8 -7 2.8 -2.8 7 -2.8 -7 -7 -2.8 7 -2.8 Z" fill="#F2C879"/>
+  <path d="M270 122 l2.2 5.6 5.6 2.2 -5.6 2.2 -2.2 5.6 -2.2 -5.6 -5.6 -2.2 5.6 -2.2 Z" fill="#F2C879"/>
+
+  <!-- baby head -->
+  <circle cx="104" cy="148" r="9" fill="#F7D0AE"/>
+  <circle cx="184" cy="148" r="9" fill="#F7D0AE"/>
+  <circle cx="144" cy="148" r="42" fill="#F7D0AE"/>
+  <path d="M146 108 C144 88 164 80 178 92 C168 94 160 100 158 112 Z" fill="#6A4738"/>
+  <path d="M162 104 C166 92 178 90 184 98 C178 98 174 102 172 108 Z" fill="#6A4738"/>
+  <path d="M121 140 Q128 146 135 140 M153 140 Q160 146 167 140" fill="none" stroke="#3A2823" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="116" cy="154" r="7.5" fill="#F4B3A6" opacity=".8"/>
+  <circle cx="172" cy="154" r="7.5" fill="#F4B3A6" opacity=".8"/>
+  <path d="M140 148 Q144 151 148 148" fill="none" stroke="#D9946F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M137 158 Q144 164 151 158" fill="none" stroke="#BE513C" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- clean & correct badge -->
+  <circle cx="430" cy="238" r="19" fill="#6D8D73"/>
+  <path d="M422 238 l6 6 l11 -12" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

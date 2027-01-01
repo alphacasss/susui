@@ -1,0 +1,137 @@
+package id.zoldy.susui.reminder
+
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.os.Build
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import id.zoldy.susui.MainActivity
+import id.zoldy.susui.R
+import id.zoldy.susui.data.AppSettings
+import id.zoldy.susui.data.Side
+
+/** Builds reminder channels and notifications. Channels are recreated when sound/vibration settings change. */
+class NotificationHelper(context: Context) {
+    private val appContext = context.applicationContext
+
+    fun ensureChannels(settings: AppSettings) {
+        val nm = appContext.getSystemService(NotificationManager::class.java) ?: return
+        val loudId = channelId(settings.soundTone, settings.vibrationEnabled)
+        val keep = setOf(loudId, QUIET_CHANNEL_ID)
+        nm.notificationChannels.map { it.id }
+            .filter { it.startsWith(CHANNEL_PREFIX) && it !in keep }
+            .forEach { nm.deleteNotificationChannel(it) }
+
+        if (nm.getNotificationChannel(loudId) == null) {
+            val tone = settings.soundTone
+            val name = "Pengingat menyusui · ${tone.label}"
+            val soundUri = if (tone.name == "SOFT") {
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            } else {
+                RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+            }
+            val attrs = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_ALARM)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
+            val channel = NotificationChannel(loudId, name, NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Alarm pengingat menyusui"
+                setSound(soundUri, attrs)
+                enableVibration(settings.vibrationEnabled)
+                if (settings.vibrationEnabled) vibrationPattern = longArrayOf(0, 400, 250, 400)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            nm.createNotificationChannel(channel)
+        }
+        if (nm.getNotificationChannel(QUIET_CHANNEL_ID) == null) {
+            val quiet = NotificationChannel(QUIET_CHANNEL_ID, "Pengingat saat jam tenang", NotificationManager.IMPORTANCE_HIGH).apply {
+                description = "Senyap, tanpa suara atau getaran, selama jam tenang"
+                setSound(null, null)
+                enableVibration(false)
+                lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+            }
+            nm.createNotificationChannel(quiet)
+        }
+    }
+
+    fun showReminder(
+        lastFeedingStart: Long?,
+        now: Long,
+        nextSide: Side,
+        mode: AlertMode,
+        fullScreen: Boolean,
+        tone: id.zoldy.susui.data.SoundTone,
+        vibration: Boolean,
+        flavor: AlarmFlavor
+    ) {
+        ensureChannels(AppSettings(soundTone = tone, vibrationEnabled = vibration))
+        val body = ReminderPolicy.notificationBody(lastFeedingStart, now, nextSide)
+        val channelId = if (mode == AlertMode.QUIET) QUIET_CHANNEL_ID else channelId(tone, vibration)
+
+        val openFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val alarmIntent = Intent(appContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(SusuiIntents.EXTRA_OPEN_ALARM, true)
+        }
+        val alarmPi = PendingIntent.getActivity(appContext, REQUEST_OPEN_ALARM, alarmIntent, openFlags)
+        val recordIntent = Intent(appContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(SusuiIntents.EXTRA_OPEN_RECORD, true)
+        }
+        val recordPi = PendingIntent.getActivity(appContext, REQUEST_RECORD_ACTION, recordIntent, openFlags)
+        val snoozeIntent = Intent(appContext, AlarmReceiver::class.java).setAction(ReminderIntents.ACTION_SNOOZE_REQUEST)
+        val snoozePi = PendingIntent.getBroadcast(appContext, REQUEST_SNOOZE_ACTION, snoozeIntent, openFlags)
+
+        val builder = NotificationCompat.Builder(appContext, channelId)
+            .setSmallIcon(R.drawable.ic_stat_susui)
+            .setContentTitle(ReminderPolicy.notificationTitle(flavor == AlarmFlavor.SNOOZE))
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setWhen(now)
+            .setShowWhen(true)
+            .setContentIntent(alarmPi)
+            .addAction(0, "Catat", recordPi)
+            .addAction(0, "Tunda ${ReminderIntents.SNOOZE_MINUTES} mnt", snoozePi)
+        if (mode == AlertMode.QUIET) builder.setSilent(true)
+        if (fullScreen) builder.setFullScreenIntent(alarmPi, true)
+
+        // Without POST_NOTIFICATIONS (Android 13+) the system drops the notification anyway; checking
+        // explicitly keeps the alarm scheduler from throwing or posting silently in the background.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+
+        runCatching { NotificationManagerCompat.from(appContext).notify(ReminderIntents.NOTIF_ID, builder.build()) }
+    }
+
+    fun cancelReminder() {
+        runCatching { NotificationManagerCompat.from(appContext).cancel(ReminderIntents.NOTIF_ID) }
+    }
+
+    companion object {
+        const val CHANNEL_PREFIX = "reminder_"
+        const val QUIET_CHANNEL_ID = "reminder_quiet"
+        const val REQUEST_OPEN_ALARM = 3001
+        const val REQUEST_RECORD_ACTION = 3003
+        const val REQUEST_SNOOZE_ACTION = 3004
+
+        fun channelId(tone: id.zoldy.susui.data.SoundTone, vibration: Boolean): String {
+            val sound = if (tone.name == "SOFT") "soft" else "bright"
+            val vib = if (vibration) "vibrate" else "silent"
+            return "reminder_${sound}_${vib}"
+        }
+    }
+}

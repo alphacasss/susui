@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 164">
+  <g transform="translate(-2.5 0) translate(120 82) scale(0.975) translate(-120 -82)">
+  <!-- backdrop -->
+  <ellipse cx="120" cy="84" rx="110" ry="68" fill="#FFF7F1"/>
+  <circle cx="210" cy="32" r="20" fill="#FBE3DC"/>
+  <circle cx="28" cy="132" r="14" fill="#DCE7D8"/>
+
+  <!-- breast: whole areola stays outside the mouth -->
+  <path d="M12 24 C58 10 106 24 126 60 C140 90 126 132 84 148 C58 157 28 152 12 146 Z" fill="#F4C7A8"/>
+  <path d="M26 44 C44 34 68 32 86 40" fill="none" stroke="#F9E2D8" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <ellipse cx="100" cy="84" rx="30" ry="34" fill="#D9946F"/>
+
+  <!-- pinched nipple stretched into pursed lips -->
+  <path d="M122 75 C129 77 137 81 144 85 C137 88 129 92 122 93 Z" fill="#C47F63"/>
+  <path d="M127 80 Q132 85 127 89" fill="none" stroke="#A96852" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+
+  <!-- baby head -->
+  <ellipse cx="184" cy="84" rx="43" ry="49" fill="#F7D0AE"/>
+  <path d="M150 64 C154 38 188 27 212 39 C224 46 229 62 228 84 C221 66 202 52 174 56 C164 58 156 60 150 64 Z" fill="#6A4738"/>
+  <circle cx="142" cy="71" r="5.5" fill="#F7D0AE"/>
+  <path d="M138 72 Q142 75 146 73" fill="none" stroke="#D9946F" stroke-width="2.2" stroke-linecap="round"/>
+
+  <!-- face details -->
+  <path d="M172 62 Q180 59 188 63" fill="none" stroke="#6A4738" stroke-width="2.8" stroke-linecap="round" opacity=".85"/>
+  <path d="M174 72 Q182 77 190 71" fill="none" stroke="#3A2823" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="198" cy="99" r="7.5" fill="#F4B3A6" opacity=".85"/>
+
+  <!-- small pursed lips gripping only the nipple tip -->
+  <ellipse cx="146" cy="86" rx="5" ry="4.5" fill="#7C3B31"/>
+  <ellipse cx="146" cy="80" rx="8" ry="4.6" transform="rotate(-10 146 80)" fill="#E8A087"/>
+  <ellipse cx="146" cy="92" rx="8" ry="4.6" transform="rotate(10 146 92)" fill="#E8A087"/>
+
+  <!-- pain cue: small pinch lines around the shallow latch -->
+  <g fill="none" stroke="#BE513C" stroke-width="3" stroke-linecap="round">
+    <path d="M124 58 L131 63"/>
+    <path d="M136 54 L139 62"/>
+    <path d="M124 115 L131 109"/>
+    <path d="M136 119 L139 111"/>
+  </g>
+  </g>
+</svg>

@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- backdrop -->
+  <circle cx="252" cy="150" r="124" fill="#FFF7F1"/>
+  <circle cx="72" cy="66" r="30" fill="#DCE7D8"/>
+  <circle cx="420" cy="74" r="26" fill="#FBE3DC"/>
+  <path d="M28 272 C36 250 54 238 72 236 C68 254 52 268 28 272 Z" fill="#9DB59B"/>
+  <path d="M28 278 C48 272 64 274 76 282 C60 286 44 286 28 278 Z" fill="#6D8D73" opacity=".85"/>
+  <circle cx="56" cy="152" r="7" fill="#F4B3A6" opacity=".65"/>
+  <circle cx="296" cy="52" r="6" fill="#F2C879"/>
+
+  <!-- breast pump -->
+  <path d="M84 96 C86 120 112 138 122 154 L152 154 C162 138 188 120 190 96 Z" fill="#F9E2D8" stroke="#E8AE8A" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="137" cy="96" rx="53" ry="17" fill="#F9E2D8" stroke="#E8AE8A" stroke-width="3"/>
+  <ellipse cx="137" cy="96" rx="33" ry="8" fill="#FFF7F1" stroke="#E8AE8A" stroke-width="2.5"/>
+  <rect x="119" y="151" width="36" height="24" rx="8" fill="#F4B3A6"/>
+  <rect x="100" y="172" width="74" height="100" rx="20" fill="#FFFFFF" stroke="#E8AE8A" stroke-width="3"/>
+  <path d="M104 218 H170 V250 C170 260 162 268 151 268 H123 C112 268 104 260 104 250 Z" fill="#F2C879"/>
+  <path d="M114 219 Q126 215 138 219" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M148 194 H160 M148 208 H160 M150 226 H161" fill="none" stroke="#E8AE8A" stroke-width="3" stroke-linecap="round"/>
+  <path d="M150 226 H161" fill="none" stroke="#D9946F" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+
+  <!-- milk storage bottle -->
+  <rect x="252" y="152" width="68" height="116" rx="18" fill="#FFFFFF" stroke="#9DB59B" stroke-width="3"/>
+  <path d="M256 204 H316 V244 C316 256 308 264 296 264 H276 C264 264 256 256 256 244 Z" fill="#F2C879"/>
+  <path d="M265 205 Q274 201 283 205" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M300 174 H310 M300 188 H310" fill="none" stroke="#9DB59B" stroke-width="3" stroke-linecap="round"/>
+  <rect x="262" y="128" width="48" height="22" rx="9" fill="#6D8D73"/>
+  <rect x="256" y="145" width="60" height="14" rx="7" fill="#DCE7D8" stroke="#6D8D73" stroke-width="2.5"/>
+
+  <!-- mini fridge with snowflake -->
+  <rect x="354" y="116" width="94" height="152" rx="22" fill="#FFFFFF" stroke="#9DB59B" stroke-width="3.5"/>
+  <path d="M360 160 H442" fill="none" stroke="#DCE7D8" stroke-width="5" stroke-linecap="round"/>
+  <path d="M371 130 V148 M371 173 V201" fill="none" stroke="#6D8D73" stroke-width="5" stroke-linecap="round"/>
+  <g fill="none" stroke="#6D8D73" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M401 198 V238"/>
+    <path d="M384 208 L418 228"/>
+    <path d="M418 208 L384 228"/>
+    <path d="M396 203 L401 199 L406 203 M396 233 L401 237 L406 233"/>
+    <path d="M387 203 L385 209 L391 211 M416 233 L422 231 L420 225"/>
+    <path d="M416 203 L422 205 L420 211 M387 233 L381 231 L383 225"/>
+  </g>
+
+  <!-- heart cue -->
+  <g transform="translate(219 94) rotate(8) scale(.7)">
+    <path d="M0 12 C-18 2 -20 -10 -11 -15 C-5 -18 0 -14 0 -8 C0 -14 5 -18 11 -15 C20 -10 18 2 0 12 Z" fill="#DB7555"/>
+  </g>
+  <path d="M220 46 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#F2C879"/>
+</svg>

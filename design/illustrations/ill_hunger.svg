@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- backdrop -->
+  <circle cx="240" cy="152" r="126" fill="#FFF7F1"/>
+  <circle cx="88" cy="72" r="34" fill="#DCE7D8"/>
+  <circle cx="400" cy="68" r="26" fill="#FBE3DC"/>
+  <path d="M30 272 C38 248 56 236 76 234 C72 254 54 268 30 272 Z" fill="#9DB59B"/>
+  <path d="M30 278 C50 273 66 275 78 282 C62 288 46 288 30 278 Z" fill="#6D8D73" opacity=".85"/>
+  <circle cx="52" cy="150" r="7" fill="#F4B3A6" opacity=".65"/>
+  <circle cx="426" cy="206" r="8" fill="#F2C879" opacity=".9"/>
+
+  <!-- baby body -->
+  <path d="M148 280 C146 236 176 209 240 209 C304 209 334 236 332 280 C304 283 176 283 148 280 Z" fill="#FFF9F2" stroke="#F0D7C7" stroke-width="2.5"/>
+  <path d="M190 224 C206 240 274 240 290 224" fill="none" stroke="#F4B3A6" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+
+  <!-- right arm raised toward mouth -->
+  <path d="M184 266 C170 240 176 216 198 202" fill="none" stroke="#F0D7C7" stroke-width="31" stroke-linecap="round" opacity=".6"/>
+  <path d="M184 266 C170 240 176 216 198 202" fill="none" stroke="#FFF9F2" stroke-width="28" stroke-linecap="round"/>
+
+  <!-- left arm raised toward cheek -->
+  <path d="M300 266 C320 244 322 220 304 204" fill="none" stroke="#F0D7C7" stroke-width="31" stroke-linecap="round" opacity=".6"/>
+  <path d="M300 266 C320 244 322 220 304 204" fill="none" stroke="#FFF9F2" stroke-width="28" stroke-linecap="round"/>
+
+  <!-- baby head -->
+  <circle cx="160" cy="150" r="11" fill="#F7D0AE"/>
+  <circle cx="320" cy="150" r="11" fill="#F7D0AE"/>
+  <circle cx="240" cy="144" r="78" fill="#F7D0AE"/>
+  <path d="M246 72 C244 48 268 40 282 54 C270 56 263 64 262 76 Z" fill="#6A4738"/>
+  <path d="M268 68 C272 52 288 50 296 62 C288 62 282 68 280 78 Z" fill="#6A4738"/>
+
+  <!-- face -->
+  <path d="M200 122 Q212 116 224 121" fill="none" stroke="#6A4738" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M256 120 Q268 115 280 121" fill="none" stroke="#6A4738" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="212" cy="137" r="7.5" fill="#3A2823"/>
+  <circle cx="268" cy="136" r="7.5" fill="#3A2823"/>
+  <circle cx="209.5" cy="134.5" r="2.4" fill="#FFFFFF"/>
+  <circle cx="265.5" cy="133.5" r="2.4" fill="#FFFFFF"/>
+  <circle cx="194" cy="160" r="12" fill="#F4B3A6" opacity=".8"/>
+  <circle cx="286" cy="160" r="12" fill="#F4B3A6" opacity=".8"/>
+  <ellipse cx="240" cy="151" rx="6.5" ry="4.5" fill="#E8AE8A"/>
+  <ellipse cx="240" cy="176" rx="13.5" ry="11.5" fill="#8C4A3A"/>
+  <ellipse cx="240" cy="181" rx="8.5" ry="5" fill="#F4B3A6"/>
+  <path d="M225 171 Q240 163 255 171" fill="none" stroke="#BE513C" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- right fist at mouth -->
+  <circle cx="207" cy="189" r="18.5" fill="#F7D0AE" stroke="#E8AE8A" stroke-width="2.2" stroke-opacity=".6"/>
+  <path d="M199 183 Q206 180 212 185 M199 192 Q207 189 213 194" fill="none" stroke="#D9946F" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+
+  <!-- left hand against cheek -->
+  <ellipse cx="301" cy="191" rx="17" ry="15" fill="#F7D0AE" stroke="#E8AE8A" stroke-width="2.2" stroke-opacity=".6"/>
+  <ellipse cx="287" cy="185" rx="7" ry="5" fill="#F7D0AE" stroke="#E8AE8A" stroke-width="2" stroke-opacity=".5"/>
+  <path d="M299 187 Q305 191 302 198" fill="none" stroke="#D9946F" stroke-width="2.8" stroke-linecap="round" opacity=".8"/>
+
+  <!-- rooting cue arrow -->
+  <path d="M386 112 C394 142 374 170 336 180" fill="none" stroke="#DB7555" stroke-width="5.5" stroke-linecap="round"/>
+  <path d="M344 167 L333 181 L350 187" fill="none" stroke="#DB7555" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- sucking motion marks -->
+  <path d="M176 172 Q168 166 165 157" fill="none" stroke="#F2C879" stroke-width="4.5" stroke-linecap="round"/>
+  <path d="M168 181 Q159 175 155 165" fill="none" stroke="#F2C879" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- little sparkle -->
+  <path d="M404 130 l3 8 8 3 -8 3 -3 8 -3 -8 -8 -3 8 -3 Z" fill="#F2C879"/>
+</svg>

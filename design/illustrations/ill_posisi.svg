@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- backdrop -->
+  <circle cx="252" cy="150" r="124" fill="#FFF7F1"/>
+  <circle cx="410" cy="64" r="30" fill="#FBE3DC"/>
+  <rect x="34" y="92" width="118" height="192" rx="56" fill="#F3EBDD"/>
+  <path d="M38 270 C46 248 66 236 86 236 C80 254 62 268 38 270 Z" fill="#9DB59B"/>
+  <path d="M38 276 C56 270 72 272 84 280 C68 284 52 284 38 276 Z" fill="#6D8D73" opacity=".85"/>
+  <circle cx="42" cy="46" r="8" fill="#F4B3A6" opacity=".65"/>
+  <circle cx="440" cy="118" r="6" fill="#F2C879"/>
+
+  <!-- mother hair behind -->
+  <circle cx="98" cy="66" r="26" fill="#4A332C"/>
+  <path d="M106 78 C116 84 122 92 124 102" fill="none" stroke="#9DB59B" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="142" cy="106" rx="54" ry="55" fill="#4A332C"/>
+
+  <!-- mother torso -->
+  <path d="M66 278 C58 230 80 186 128 171 C166 160 204 175 226 204 C241 222 248 252 246 280 C200 292 110 292 66 278 Z" fill="#9DB59B"/>
+  <path d="M124 190 C148 204 178 202 200 186" fill="none" stroke="#6D8D73" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+
+  <!-- mother neck & face -->
+  <rect x="142" y="134" width="42" height="48" rx="18" fill="#E8AE8A"/>
+  <circle cx="126" cy="112" r="9" fill="#F4C7A8"/>
+  <ellipse cx="164" cy="106" rx="38" ry="42" fill="#F4C7A8"/>
+  <path d="M126 106 C122 76 142 54 174 55 C200 55 214 72 213 94 C201 80 182 78 162 87 C148 94 136 101 126 106 Z" fill="#4A332C"/>
+  <path d="M180 91 Q190 86 200 90" fill="none" stroke="#4A332C" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+  <path d="M182 103 Q192 111 202 102" fill="none" stroke="#3A2823" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="184" cy="120" r="8" fill="#F4B3A6" opacity=".75"/>
+  <path d="M202 109 Q207 114 201 118" fill="none" stroke="#D9946F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M188 128 Q195 134 202 127" fill="none" stroke="#BE513C" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- cushion on lap -->
+  <ellipse cx="300" cy="262" rx="104" ry="22" fill="#F9E2D8"/>
+  <path d="M216 266 C252 276 342 276 384 264" fill="none" stroke="#F4B3A6" stroke-width="4" stroke-linecap="round" opacity=".65"/>
+
+  <!-- far arm in sage sleeve reaching around baby's back -->
+  <path d="M352 254 C370 230 358 188 334 164" fill="none" stroke="#9DB59B" stroke-width="26" stroke-linecap="round"/>
+
+  <!-- near arm cradling baby bottom -->
+  <path d="M198 192 C204 226 232 252 272 262" fill="none" stroke="#9DB59B" stroke-width="36" stroke-linecap="round"/>
+  <path d="M276 262 C296 268 318 266 336 260" fill="none" stroke="#F4C7A8" stroke-width="24" stroke-linecap="round"/>
+  <path d="M280 245 Q273 262 281 277" fill="none" stroke="#6D8D73" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+  <ellipse cx="347" cy="258" rx="18" ry="14" transform="rotate(-12 347 258)" fill="#F4C7A8"/>
+
+  <!-- baby body -->
+  <path d="M268 154 C278 146 310 146 322 158 C334 170 338 214 332 242 C330 252 318 258 300 258 C282 258 266 252 264 240 C258 214 258 168 268 154 Z" fill="#FFF9F2" stroke="#F0D7C7" stroke-width="2.5"/>
+  <path d="M262 204 C282 212 314 212 336 202" fill="none" stroke="#F4B3A6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M263 223 C284 231 314 231 336 221" fill="none" stroke="#F4B3A6" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- baby hand on mother's chest -->
+  <path d="M284 201 C276 196 267 190 260 186" fill="none" stroke="#F0D7C7" stroke-width="23" stroke-linecap="round" opacity=".8"/>
+  <path d="M284 201 C276 196 267 190 260 186" fill="none" stroke="#FFF9F2" stroke-width="19" stroke-linecap="round"/>
+  <ellipse cx="256" cy="185" rx="13" ry="11" transform="rotate(-22 256 185)" fill="#F7D0AE"/>
+
+  <!-- baby head -->
+  <circle cx="286" cy="126" r="33" fill="#F7D0AE"/>
+  <path d="M258 114 C266 98 292 92 310 102 C300 106 286 107 272 116 Z" fill="#6A4738"/>
+  <path d="M290 96 C287 80 305 72 318 82 C308 84 304 91 304 99 C299 95 294 94 290 96 Z" fill="#6A4738"/>
+  <circle cx="314" cy="132" r="8" fill="#F7D0AE" stroke="#F0D7C7" stroke-width="1.5"/>
+  <path d="M311 131 Q315 134 318 131" fill="none" stroke="#E8AE8A" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M264 115 Q272 111 280 115" fill="none" stroke="#6A4738" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <path d="M265 125 Q273 132 281 124" fill="none" stroke="#3A2823" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="278" cy="140" r="8" fill="#F4B3A6" opacity=".75"/>
+  <path d="M256 132 Q252 137 257 141" fill="none" stroke="#D9946F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M260 143 Q266 149 272 143" fill="none" stroke="#BE513C" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- far hand supporting baby's upper back / neck -->
+  <ellipse cx="326" cy="163" rx="19" ry="14" transform="rotate(-28 326 163)" fill="#F4C7A8"/>
+  <path d="M317 155 Q324 153 330 158 M314 161 Q322 159 328 165" fill="none" stroke="#D9946F" stroke-width="2.5" stroke-linecap="round" opacity=".65"/>
+
+  <!-- accents -->
+  <g transform="translate(396 92) rotate(10) scale(.95)">
+    <path d="M0 12 C-18 2 -20 -10 -11 -15 C-5 -18 0 -14 0 -8 C0 -14 5 -18 11 -15 C20 -10 18 2 0 12 Z" fill="#DB7555"/>
+  </g>
+  <g transform="translate(424 70) rotate(14) scale(.45)">
+    <path d="M0 12 C-18 2 -20 -10 -11 -15 C-5 -18 0 -14 0 -8 C0 -14 5 -18 11 -15 C20 -10 18 2 0 12 Z" fill="#F4B3A6"/>
+  </g>
+</svg>

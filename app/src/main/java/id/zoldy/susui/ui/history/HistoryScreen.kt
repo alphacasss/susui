@@ -1,0 +1,93 @@
+package id.zoldy.susui.ui.history
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import id.zoldy.susui.SusuiViewModel
+import id.zoldy.susui.data.FeedingMath
+import id.zoldy.susui.data.FeedingRecord
+import id.zoldy.susui.data.SusuiFormat
+import id.zoldy.susui.ui.components.AppIcons
+import id.zoldy.susui.ui.components.EmptyState
+import id.zoldy.susui.ui.components.GroupDivider
+import id.zoldy.susui.ui.components.RecordRow
+import id.zoldy.susui.ui.components.ScreenTitle
+import id.zoldy.susui.ui.components.SectionLabel
+import id.zoldy.susui.ui.components.SusuiCard
+import id.zoldy.susui.ui.components.rememberNow
+import id.zoldy.susui.ui.theme.colors
+import java.time.Instant
+import java.time.ZoneId
+
+@Composable
+fun HistoryScreen(
+    vm: SusuiViewModel,
+    modifier: Modifier = Modifier,
+    onOpenRecord: () -> Unit,
+    onEditRecord: (FeedingRecord) -> Unit
+) {
+    val records by vm.records.collectAsStateWithLifecycle()
+    val now = rememberNow(30_000L)
+    val zone = ZoneId.systemDefault()
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val groups = FeedingMath.groupByDay(records, today, zone)
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(horizontal = 20.dp)
+            .padding(top = 12.dp, bottom = 28.dp)
+    ) {
+        ScreenTitle(title = "Riwayat", subtitle = "Semua catatan menyusui")
+        Spacer(Modifier.height(16.dp))
+        if (groups.isEmpty()) {
+            SusuiCard(contentPadding = PaddingValues(0.dp)) {
+                EmptyState(
+                    icon = AppIcons.Clock,
+                    title = "Belum ada catatan",
+                    body = "Catatan menyusui pertamamu akan muncul di sini.",
+                    actionLabel = "Catat menyusui",
+                    onAction = onOpenRecord
+                )
+            }
+        } else {
+            groups.forEachIndexed { index, group ->
+                if (index > 0) Spacer(Modifier.height(18.dp))
+                SectionLabel(
+                    text = SusuiFormat.historyHeader(group.label, group.summary),
+                    modifier = Modifier.padding(start = 4.dp, bottom = 8.dp)
+                )
+                SusuiCard(contentPadding = PaddingValues(0.dp)) {
+                    group.records.forEachIndexed { rowIndex, record ->
+                        if (rowIndex > 0) GroupDivider()
+                        RecordRow(
+                            record = record,
+                            onClick = { onEditRecord(record) },
+                            onDelete = { vm.deleteRecord(record) }
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(18.dp))
+            Text(
+                text = "Ketuk catatan untuk mengubah, atau ikon tempat sampah untuk menghapus.",
+                style = MaterialTheme.typography.bodySmall,
+                color = colors.muted,
+                modifier = Modifier.padding(horizontal = 4.dp)
+            )
+        }
+    }
+}

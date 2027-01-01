@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 300">
+  <!-- backdrop -->
+  <circle cx="246" cy="150" r="124" fill="#FFF7F1"/>
+  <circle cx="76" cy="66" r="34" fill="#DCE7D8"/>
+  <circle cx="414" cy="72" r="28" fill="#FBE3DC"/>
+  <rect x="36" y="98" width="112" height="186" rx="56" fill="#F3EBDD"/>
+  <path d="M426 274 C434 252 452 240 468 240 C464 258 448 270 426 274 Z" fill="#9DB59B"/>
+  <circle cx="40" cy="44" r="8" fill="#F4B3A6" opacity=".65"/>
+  <circle cx="426" cy="282" r="6" fill="#F2C879"/>
+
+  <!-- mother hair behind -->
+  <circle cx="98" cy="66" r="26" fill="#4A332C"/>
+  <path d="M106 78 C116 84 122 92 124 102" fill="none" stroke="#9DB59B" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="142" cy="106" rx="54" ry="55" fill="#4A332C"/>
+
+  <!-- mother torso -->
+  <path d="M68 278 C60 230 82 186 130 171 C168 160 204 174 226 202 C240 220 246 252 244 280 C200 292 112 292 68 278 Z" fill="#9DB59B"/>
+  <path d="M124 190 C146 204 176 202 198 188" fill="none" stroke="#6D8D73" stroke-width="4" stroke-linecap="round" opacity=".5"/>
+
+  <!-- mother neck & face -->
+  <rect x="144" y="134" width="42" height="46" rx="18" fill="#E8AE8A"/>
+  <circle cx="128" cy="112" r="9" fill="#F4C7A8"/>
+  <ellipse cx="166" cy="106" rx="38" ry="42" fill="#F4C7A8"/>
+  <path d="M128 106 C124 76 144 54 176 55 C202 55 216 72 215 94 C203 80 184 78 164 87 C150 94 138 101 128 106 Z" fill="#4A332C"/>
+  <path d="M183 91 Q193 86 203 90" fill="none" stroke="#4A332C" stroke-width="3" stroke-linecap="round" opacity=".75"/>
+  <path d="M185 103 Q195 111 205 102" fill="none" stroke="#3A2823" stroke-width="3.5" stroke-linecap="round"/>
+  <circle cx="186" cy="120" r="8" fill="#F4B3A6" opacity=".75"/>
+  <path d="M204 109 Q209 114 203 118" fill="none" stroke="#D9946F" stroke-width="3" stroke-linecap="round"/>
+  <path d="M191 128 Q198 134 205 127" fill="none" stroke="#BE513C" stroke-width="3.5" stroke-linecap="round"/>
+
+  <!-- mother arm cradling swaddle -->
+  <path d="M198 194 C202 228 228 254 268 262" fill="none" stroke="#9DB59B" stroke-width="36" stroke-linecap="round"/>
+  <path d="M264 262 C292 268 322 258 346 238" fill="none" stroke="#F4C7A8" stroke-width="24" stroke-linecap="round"/>
+  <path d="M270 245 Q262 261 270 277" fill="none" stroke="#6D8D73" stroke-width="4" stroke-linecap="round" opacity=".55"/>
+
+  <!-- swaddled baby bundle -->
+  <path d="M286 164 C310 156 342 162 354 182 C368 204 364 236 344 250 C324 264 290 258 276 238 C262 218 264 180 286 164 Z" fill="#FFF9F2" stroke="#F0D7C7" stroke-width="2.5"/>
+  <!-- swaddle wrap folds -->
+  <path d="M284 172 C302 181 324 185 346 181" fill="none" stroke="#F4B3A6" stroke-width="5" stroke-linecap="round"/>
+  <path d="M271 206 C298 211 326 228 346 252" fill="none" stroke="#F4B3A6" stroke-width="5" stroke-linecap="round"/>
+  <ellipse cx="279" cy="171" rx="11" ry="9" fill="#F7D0AE"/>
+
+  <!-- mother's hand at baby's back -->
+  <ellipse cx="353" cy="225" rx="17" ry="14" transform="rotate(-35 353 225)" fill="#F4C7A8"/>
+  <path d="M346 213 Q353 210 360 216" fill="none" stroke="#D9946F" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+
+  <!-- swaddled baby head -->
+  <circle cx="314" cy="128" r="33" fill="#F7D0AE"/>
+  <path d="M316 100 C314 82 334 76 346 88 C336 90 330 96 329 104 Z" fill="#6A4738"/>
+  <path d="M332 98 C336 88 346 87 352 94 C346 94 342 98 340 104 Z" fill="#6A4738"/>
+  <path d="M294 130 Q301 136 308 130 M320 130 Q327 136 334 130" fill="none" stroke="#3A2823" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="289" cy="142" r="7.5" fill="#F4B3A6" opacity=".8"/>
+  <circle cx="339" cy="142" r="7.5" fill="#F4B3A6" opacity=".8"/>
+  <path d="M311 137 Q315 140 319 137" fill="none" stroke="#D9946F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M306 146 Q315 153 324 146" fill="none" stroke="#BE513C" stroke-width="3.2" stroke-linecap="round"/>
+
+  <!-- gentle rocking cue + heart -->
+  <path d="M388 132 Q399 150 388 168" fill="none" stroke="#F2C879" stroke-width="5" stroke-linecap="round"/>
+  <path d="M399 139 Q406 150 399 161" fill="none" stroke="#F2C879" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+  <g transform="translate(408 102) rotate(10) scale(.85)">
+    <path d="M0 12 C-18 2 -20 -10 -11 -15 C-5 -18 0 -14 0 -8 C0 -14 5 -18 11 -15 C20 -10 18 2 0 12 Z" fill="#DB7555"/>
+  </g>
+</svg>

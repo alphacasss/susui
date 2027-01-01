@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 528 256">
+  <!-- backdrop -->
+  <circle cx="264" cy="128" r="116" fill="#FFF7F1"/>
+  <circle cx="478" cy="64" r="30" fill="#DCE7D8"/>
+  <path d="M31 24 A12 12 0 1 0 43 42 A10 10 0 0 1 31 24 Z" fill="#F2C879"/>
+  <path d="M498 26 l3.5 9 9 3.5 -9 3.5 -3.5 9 -3.5 -9 -9 -3.5 9 -3.5 Z" fill="#F2C879"/>
+  <circle cx="24" cy="214" r="7" fill="#F4B3A6" opacity=".7"/>
+  <circle cx="506" cy="112" r="6" fill="#F4B3A6" opacity=".65"/>
+  <path d="M22 240 C32 226 46 222 56 224 C50 236 38 242 22 240 Z" fill="#9DB59B"/>
+
+  <!-- crib slats behind frame -->
+  <g fill="#D9946F">
+    <rect x="97" y="22" width="14" height="38" rx="7"/>
+    <rect x="178" y="22" width="14" height="38" rx="7"/>
+    <rect x="259" y="22" width="14" height="38" rx="7"/>
+    <rect x="340" y="22" width="14" height="38" rx="7"/>
+    <rect x="421" y="22" width="14" height="38" rx="7"/>
+    <rect x="97" y="196" width="14" height="38" rx="7"/>
+    <rect x="178" y="196" width="14" height="38" rx="7"/>
+    <rect x="259" y="196" width="14" height="38" rx="7"/>
+    <rect x="340" y="196" width="14" height="38" rx="7"/>
+    <rect x="421" y="196" width="14" height="38" rx="7"/>
+  </g>
+
+  <!-- crib frame + bare firm mattress -->
+  <rect x="48" y="40" width="432" height="176" rx="30" fill="#E8AE8A"/>
+  <rect x="62" y="54" width="404" height="148" rx="20" fill="#FFFFFF" stroke="#F3EBDD" stroke-width="3"/>
+
+  <!-- baby lying on back: head to the left, feet to the right -->
+  <!-- ears -->
+  <circle cx="153" cy="136" r="7" fill="#F7D0AE"/>
+
+  <!-- legs and feet, relaxed and slightly bent -->
+  <path d="M304 126 C320 119 336 115 350 117" fill="none" stroke="#F4B3A6" stroke-width="21" stroke-linecap="round"/>
+  <path d="M304 150 C320 157 336 161 350 159" fill="none" stroke="#F4B3A6" stroke-width="21" stroke-linecap="round"/>
+  <ellipse cx="357" cy="115" rx="13" ry="11" transform="rotate(-35 357 115)" fill="#F7D0AE"/>
+  <ellipse cx="357" cy="161" rx="13" ry="11" transform="rotate(35 357 161)" fill="#F7D0AE"/>
+  <path d="M362 108 Q366 112 363 118 M362 168 Q366 164 363 158" fill="none" stroke="#E8AE8A" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+
+  <!-- arms and hands, raised beside the head -->
+  <path d="M234 116 C238 98 248 89 261 87" fill="none" stroke="#F4B3A6" stroke-width="20" stroke-linecap="round"/>
+  <path d="M234 160 C238 178 248 187 261 189" fill="none" stroke="#F4B3A6" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="264" cy="86" r="10" fill="#F7D0AE"/>
+  <circle cx="264" cy="190" r="10" fill="#F7D0AE"/>
+  <path d="M260 82 Q264 86 268 82 M260 194 Q264 190 268 194" fill="none" stroke="#E8AE8A" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+
+  <!-- torso -->
+  <rect x="216" y="108" width="96" height="60" rx="27" fill="#F4B3A6"/>
+  <circle cx="253" cy="138" r="3.2" fill="#FFFFFF"/>
+  <circle cx="267" cy="138" r="3.2" fill="#FFFFFF"/>
+
+  <!-- head -->
+  <circle cx="188" cy="130" r="36" fill="#F7D0AE"/>
+  <path d="M178 100 C178 84 196 80 204 92 C196 90 190 94 190 104 Z" fill="#6A4738"/>
+  <path d="M194 97 C196 86 208 84 214 92 C208 92 204 96 202 102 Z" fill="#6A4738"/>
+  <path d="M163 124 Q170 130 177 124 M193 124 Q200 130 207 124" fill="none" stroke="#3A2823" stroke-width="3.2" stroke-linecap="round"/>
+  <circle cx="160" cy="139" r="6.5" fill="#F4B3A6" opacity=".8"/>
+  <circle cx="211" cy="140" r="6.5" fill="#F4B3A6" opacity=".8"/>
+  <path d="M184 131 Q188 134 192 131" fill="none" stroke="#D9946F" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M180 140 Q187 146 194 140" fill="none" stroke="#BE513C" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- safe-sleep check badge -->
+  <circle cx="472" cy="210" r="19" fill="#6D8D73"/>
+  <path d="M464 210 l6 6 l11 -12" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
