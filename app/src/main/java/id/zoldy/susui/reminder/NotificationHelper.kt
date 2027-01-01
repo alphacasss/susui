@@ -121,12 +121,48 @@ class NotificationHelper(context: Context) {
         runCatching { NotificationManagerCompat.from(appContext).cancel(ReminderIntents.NOTIF_ID) }
     }
 
+    /**
+     * Posts a sample notification on the real alarm channel so the user can hear the tone, feel the
+     * vibration, and check how it looks in the notification shade. Never opens the alarm screen.
+     * Returns false when notifications are not permitted or posting fails.
+     */
+    fun showTestAlarm(tone: id.zoldy.susui.data.SoundTone, vibration: Boolean): Boolean {
+        ensureChannels(AppSettings(soundTone = tone, vibrationEnabled = vibration))
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return false
+        val openFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val openIntent = Intent(appContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openPi = PendingIntent.getActivity(appContext, REQUEST_OPEN_APP, openIntent, openFlags)
+        val body = "Beginilah alarm pengingat menyusui akan berbunyi. Nada ${tone.label}" +
+            (if (vibration) " dengan getaran." else " tanpa getaran.")
+        val notification = NotificationCompat.Builder(appContext, channelId(tone, vibration))
+            .setSmallIcon(R.drawable.ic_stat_susui)
+            .setContentTitle("Tes notifikasi alarm")
+            .setContentText(body)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(body))
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
+            .setCategory(NotificationCompat.CATEGORY_ALARM)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setAutoCancel(true)
+            .setContentIntent(openPi)
+            .build()
+        return runCatching {
+            NotificationManagerCompat.from(appContext).notify(TEST_NOTIF_ID, notification)
+            true
+        }.getOrDefault(false)
+    }
+
     companion object {
         const val CHANNEL_PREFIX = "reminder_"
         const val QUIET_CHANNEL_ID = "reminder_quiet"
         const val REQUEST_OPEN_ALARM = 3001
         const val REQUEST_RECORD_ACTION = 3003
         const val REQUEST_SNOOZE_ACTION = 3004
+        const val REQUEST_OPEN_APP = 3005
+        const val TEST_NOTIF_ID = 2002
 
         fun channelId(tone: id.zoldy.susui.data.SoundTone, vibration: Boolean): String {
             val sound = if (tone.name == "SOFT") "soft" else "bright"

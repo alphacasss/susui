@@ -276,6 +276,21 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         container.notificationHelper.cancelReminder()
     }
 
+    /** Posts a sample notification on the alarm channel so the user can check sound, vibration, and style. */
+    fun sendTestAlarmNotification() {
+        val snapshot = container.settings.state.value
+        val posted = runCatching {
+            container.notificationHelper.showTestAlarm(snapshot.soundTone, snapshot.vibrationEnabled)
+        }.getOrDefault(false)
+        emit(
+            if (posted) {
+                "Notifikasi alarm dikirim. Cek panel notifikasi."
+            } else {
+                "Izin notifikasi belum aktif. Aktifkan dulu untuk mencoba alarm."
+            }
+        )
+    }
+
     fun snoozeReminderFromAlarm() {
         container.notificationHelper.cancelReminder()
         container.coordinator.onSnoozeRequested()

@@ -86,6 +86,22 @@ fun openNotificationSettings(context: Context) {
     if (!context.startSafely(intent)) openAppDetails(context)
 }
 
+/** Opens the system settings page for one notification channel (sound, vibration, importance). */
+fun openNotificationChannelSettings(context: Context, channelId: String) {
+    val intent = Intent(Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+        .putExtra(Settings.EXTRA_CHANNEL_ID, channelId)
+    if (!context.startSafely(intent)) openNotificationSettings(context)
+}
+
+/** True when the channel cannot alert: app notifications are off or the channel importance is NONE. */
+fun Context.isNotificationChannelBlocked(channelId: String): Boolean {
+    if (!NotificationManagerCompat.from(this).areNotificationsEnabled()) return true
+    val nm = getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return false
+    val channel = runCatching { nm.getNotificationChannel(channelId) }.getOrNull() ?: return false
+    return channel.importance == NotificationManager.IMPORTANCE_NONE
+}
+
 @Suppress("DEPRECATION")
 fun openExactAlarmSettings(context: Context) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {

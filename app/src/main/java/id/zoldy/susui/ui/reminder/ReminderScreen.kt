@@ -307,6 +307,19 @@ fun ReminderScreen(vm: SusuiViewModel, modifier: Modifier = Modifier) {
             )
             GroupDivider()
             SettingRow(
+                title = "Tes notifikasi alarm",
+                subtitle = "Cek bunyi, getar & tampilannya di panel notifikasi",
+                icon = AppIcons.Refresh,
+                onClick = { vm.sendTestAlarmNotification() },
+                trailing = {
+                    PillButton(
+                        text = "Kirim",
+                        onClick = { vm.sendTestAlarmNotification() }
+                    )
+                }
+            )
+            GroupDivider()
+            SettingRow(
                 title = "Jam tenang",
                 subtitle = "Bisukan alarm pukul ${ReminderPolicy.formatMinuteOfDay(settings.quietStartMinute)}–${ReminderPolicy.formatMinuteOfDay(settings.quietEndMinute)}",
                 icon = AppIcons.Bed,

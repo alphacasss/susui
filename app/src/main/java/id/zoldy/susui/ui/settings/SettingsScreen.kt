@@ -28,6 +28,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import id.zoldy.susui.BuildConfig
 import id.zoldy.susui.SusuiViewModel
@@ -35,6 +37,7 @@ import id.zoldy.susui.data.BackupCodec
 import id.zoldy.susui.data.SusuiFormat
 import id.zoldy.susui.data.TextScale
 import id.zoldy.susui.data.ThemeMode
+import id.zoldy.susui.reminder.NotificationHelper
 import id.zoldy.susui.ui.PermissionWarningCard
 import id.zoldy.susui.ui.components.AppIcons
 import id.zoldy.susui.ui.components.GroupDivider
@@ -49,8 +52,10 @@ import id.zoldy.susui.ui.components.SoftButton
 import id.zoldy.susui.ui.components.SusuiCard
 import id.zoldy.susui.ui.components.SusuiDialog
 import id.zoldy.susui.ui.components.SusuiSwitch
+import id.zoldy.susui.ui.isNotificationChannelBlocked
 import id.zoldy.susui.ui.openBatterySettings
 import id.zoldy.susui.ui.openExactAlarmSettings
+import id.zoldy.susui.ui.openNotificationChannelSettings
 import id.zoldy.susui.ui.openNotificationSettings
 import id.zoldy.susui.ui.rememberPermissionState
 import id.zoldy.susui.ui.theme.colors
@@ -95,6 +100,20 @@ fun SettingsScreen(
         "Aktif · alarm tepat waktu"
     } else {
         "Izin belum lengkap"
+    }
+    val alarmChannelId = NotificationHelper.channelId(settings.soundTone, settings.vibrationEnabled)
+    var statusTick by remember { mutableStateOf(0) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { statusTick++ }
+    val alarmChannelBlocked = remember(alarmChannelId, statusTick) {
+        context.isNotificationChannelBlocked(alarmChannelId)
+    }
+    val alarmChannelSubtitle = when {
+        !permissionState.status.notifications -> "Izin notifikasi belum aktif"
+        alarmChannelBlocked -> "Dimatikan di pengaturan sistem"
+        else -> buildString {
+            append("Aktif · nada ").append(settings.soundTone.label)
+            if (settings.vibrationEnabled) append(" · getar")
+        }
     }
 
     Column(
@@ -221,9 +240,9 @@ fun SettingsScreen(
         }
 
         Spacer(Modifier.height(20.dp))
-        SettingGroup(title = "Pengingat") {
+        SettingGroup(title = "Notifikasi & alarm") {
             SettingRow(
-                title = "Notifikasi & alarm",
+                title = "Izin notifikasi & alarm",
                 subtitle = permissionSubtitle,
                 icon = AppIcons.Notifications,
                 onClick = {
@@ -234,6 +253,33 @@ fun SettingsScreen(
                     }
                 },
                 trailing = { TrailingChevron() }
+            )
+            GroupDivider()
+            SettingRow(
+                title = "Notifikasi alarm",
+                subtitle = alarmChannelSubtitle,
+                icon = AppIcons.Clock,
+                onClick = {
+                    if (!permissionState.status.notifications) {
+                        permissionState.requestNotifications()
+                    } else {
+                        openNotificationChannelSettings(context, alarmChannelId)
+                    }
+                },
+                trailing = { TrailingChevron() }
+            )
+            GroupDivider()
+            SettingRow(
+                title = "Tes notifikasi alarm",
+                subtitle = "Kirim contoh bunyi & getar sesuai pengaturan",
+                icon = AppIcons.Refresh,
+                onClick = { vm.sendTestAlarmNotification() },
+                trailing = {
+                    PillButton(
+                        text = "Kirim",
+                        onClick = { vm.sendTestAlarmNotification() }
+                    )
+                }
             )
             GroupDivider()
             SettingRow(

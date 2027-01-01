@@ -3,7 +3,7 @@
 Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat menyusui, catatan sesi, dan ensiklopedia berbasis bukti dengan ilustrasi 2D. Bahasa Indonesia, offline-first, tanpa akun.
 
 - Paket: `id.zoldy.susui`
-- Versi: 1.0.0 (versionCode 10000)
+- Versi: 1.0.1 (versionCode 10100)
 - Android: 8.0+ (minSdk 26), targetSdk 35, compileSdk 36
 - Teknologi: Kotlin 2.1.21, Jetpack Compose (Material 3), Room 2.7.1 (KSP), AlarmManager, Gradle 8.11.1
 
@@ -16,10 +16,11 @@ Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat meny
   - Interval 30–360 menit (langkah 15, bawaan **2 jam 30 menit**) dihitung dari waktu mulai sesi terakhir.
   - Sisi berikutnya bergilir otomatis atau dipilih manual.
   - Tunda 15 menit (`Tunda 15 menit`), jam tenang 22.00–05.00, mode getar, pilihan nada.
-  - Alarm penuh dengan layar kunci (`USE_FULL_SCREEN_INTENT`) plus notifikasi aksi `Sudah menyusu` / `Tunda 15 menit`.
+  - Alarm penuh dengan layar kunci (`USE_FULL_SCREEN_INTENT`) plus notifikasi aksi `Catat` dan `Tunda 15 mnt`.
+  - Tes notifikasi alarm langsung dari tab Pengingat atau menu `Notifikasi & alarm` di Pengaturan (bunyi, getar, dan tampilan sesuai pengaturan).
   - Dijadwalkan ulang setelah reboot, pembaruan aplikasi, perubahan waktu/zona waktu, dan saat izin berubah.
-- **Ensiklopedia** — 16 panduan (8 Menyusui, 8 Newborn) yang bisa dicari, dengan ilustrasi 2D, langkah bergambar, kartu perbandingan perlekatan, daftar periksa, dan rujukan sumber (AAP, WHO/UNICEF, Kemenkes RI, CDC, ACOG, Cochrane/ABM, WHO IMCI). Panduan pilihan: `cara-menyusui-yang-benar` dan `tidur-aman-abc`. Panduan `tanda-bahaya-newborn` menampilkan kartu darurat `Telepon 119`.
-- **Pengaturan** — tema (Sistem/Terang/Gelap), ukuran teks (Normal/Besar/Sangat besar), pembaruan konten otomatis (harian, bisa dibatasi Wi-Fi), pembaruan aplikasi lewat GitHub Releases, izin notifikasi & alarm, pintasan pengaturan baterai, cadangkan/pulihkan file JSON lokal, hapus semua catatan, tentang/sumber/lisensi/privasi.
+- **Ensiklopedia** — 16 panduan (8 Menyusui, 8 Newborn) yang bisa dicari, dengan ilustrasi 2D gaya storybook hangat, langkah bergambar, kartu perbandingan perlekatan, daftar periksa, dan rujukan sumber (AAP, WHO/UNICEF, Kemenkes RI, CDC, ACOG, Cochrane/ABM, WHO IMCI). Panduan pilihan: `cara-menyusui-yang-benar` dan `tidur-aman-abc`. Panduan `tanda-bahaya-newborn` menampilkan kartu darurat `Telepon 119`.
+- **Pengaturan** — tema (Sistem/Terang/Gelap), ukuran teks (Normal/Besar/Sangat besar), pembaruan konten otomatis (harian, bisa dibatasi Wi-Fi), pembaruan aplikasi lewat GitHub Releases, menu **Notifikasi & alarm** (izin notifikasi & alarm, pengaturan kanal `Notifikasi alarm` di sistem, `Tes notifikasi alarm`, pintasan pengaturan baterai), cadangkan/pulihkan file JSON lokal, hapus semua catatan, tentang/sumber/lisensi/privasi.
 
 ## Privasi
 
@@ -93,9 +94,10 @@ app/src/main/java/id/zoldy/susui/
   ui/           SusuiRoot, theme, components, home, record, history, reminder, alarm, encyclopedia, settings
 app/src/main/assets/content/encyclopedia_v1.json    konten bawaan (16 artikel)
 app/src/main/assets/licenses/OFL-PlusJakartaSans.txt
-app/src/main/res/drawable-nodpi/                    10 ilustrasi PNG transparan
+app/src/main/res/drawable-nodpi/                    10 ilustrasi JPG (960×600 / 1056×512; latch 480×328), tepi menyatu dengan latar krem
 content-pack/                                       manifest.json + encyclopedia.json untuk kanal pembaruan konten
-design/illustrations/                               sumber SVG ilustrasi
+design/illustrations/                               sumber SVG ilustrasi lama
+design/illustrations/ai/                            sumber JPG resolusi penuh dari Gemini (lokal, di-.gitignore)
 docs/superpowers/                                   spesifikasi & rencana implementasi
 ```
 
@@ -113,7 +115,7 @@ docs/superpowers/                                   spesifikasi & rencana implem
 5. Jam tenang: aktifkan 22.00–05.00, pastikan alarm di dalam rentang memakai mode senyap/getar.
 6. Reboot perangkat, pastikan pengingat dijadwalkan ulang. Ubah zona waktu/jam, pastikan jadwal menyesuaikan.
 7. Ensiklopedia: cari kata (mis. `perlekatan`, `tidur aman`), buka artikel, ganti segmen Menyusui/Newborn, filter kategori, buka `tanda-bahaya-newborn`, tekan `Telepon 119` (harus membuka dialer), buka `Lihat rujukan` dan tautan sumber, bagikan panduan.
-8. Pengaturan: ganti tema dan ukuran teks, pastikan seluruh layar mengikuti. Matikan ketuk `Izin pengingat` untuk melihat kartu peringatan izin.
+8. Pengaturan: ganti tema dan ukuran teks, pastikan seluruh layar mengikuti. Matikan ketuk `Izin notifikasi & alarm` untuk melihat kartu peringatan izin. Di menu `Notifikasi & alarm`, buka `Notifikasi alarm` (harus membuka halaman kanal alarm di pengaturan sistem) dan tekan `Kirim` pada `Tes notifikasi alarm` (notifikasi contoh harus muncul dengan bunyi/getar sesuai nada & getaran; juga tersedia di tab Pengingat).
 9. Cadangkan ke file, hapus semua catatan, pulihkan dari file, pastikan jumlah catatan kembali. Coba file JSON rusak: harus muncul `File cadangan tidak dikenali` tanpa menghapus data.
 10. Pembaruan konten: tekan `Perbarui konten sekarang` (butuh jaringan). Bila server belum tersedia, harus muncul pesan gagal dan konten lama tetap tampil. Untuk menguji pembaruan berhasil, unggah `content-pack/` ke repo lalu naikkan `version`.
 11. Pembaruan aplikasi: tekan `Periksa sekarang`. Bila rilis belum ada, harus muncul pesan bahwa versi terbaru sudah dipakai atau gagal terhubung. Setelah rilis GitHub tersedia, uji `Unduh & pasang`, dialog izin pemasangan, dan `Buka di GitHub`.
@@ -122,8 +124,8 @@ docs/superpowers/                                   spesifikasi & rencana implem
 ## Catatan untuk peninjau
 
 - **Konten medis**: 16 artikel ditulis dengan bahasa sederhana berdasarkan pedoman publik yang dirujuk di tiap artikel dan halaman Tentang. Konten **belum ditinjau bidan/dokter** dan tidak diklaim demikian di aplikasi. Lakukan tinjauan klinis sebelum rilis publik.
-- **Ilustrasi**: 10 ilustrasi 2D dibuat khusus untuk Susui (SVG sumber di `design/illustrations/`, PNG transparan di `res/drawable-nodpi/`). Bukan foto dan bukan gambar berlisensi pihak ketiga.
+- **Ilustrasi**: 10 ilustrasi 2D gaya storybook hangat (v1.0.1) dibuat dengan bantuan Gemini (Nano Banana) mengikuti referensi gaya pengguna; berkas JPG ada di `res/drawable-nodpi/`, sumber resolusi penuh di `design/illustrations/ai/` (tidak di-commit). SVG lama di `design/illustrations/` tidak lagi dipakai aplikasi. Bukan foto dan bukan gambar berlisensi pihak ketiga.
 - **Lisensi**: Plus Jakarta Sans (SIL OFL 1.1, berkas lisensi dibundel di aset); pustaka AndroidX/Kotlin/Material Icons (Apache 2.0); ikon vektor khusus di `ui/components/AppIcons.kt`.
 - **Keystore & token**: `keystore/susui.jks` dan `local.properties` tidak di-commit (lihat `.gitignore`). Jangan menaruh token GitHub atau kata sandi di file yang dilacak git.
 - **Keterbatasan lingkungan**: tidak ada emulator/perangkat, sehingga verifikasi terbatas pada unit test JVM, build lint, dan pemeriksaan statis. Daftar cek manual di atas adalah gerbang rilis.
-- **Status verifikasi terakhir**: `testDebugUnitTest` 92 tes / 12 suite lulus; `assembleDebug`, `assembleRelease`, dan `lint` sukses; lint 0 error dan 19 peringatan (targetSdk 35 vs 36, versi dependensi lebih baru, saran KTX, folder `mipmap-anydpi-v26`). APK rilis ditandatangani v2 dengan sertifikat `CN=Susui, O=Zoldy, C=ID` (SHA-256 `5bf26d3e…2145`); `apksigner verify` dan `aapt2 dump badging` cocok (`id.zoldy.susui`, 1.0.0, 10000, minSdk 26, targetSdk 35).
+- **Status verifikasi terakhir (v1.0.1)**: `testDebugUnitTest` 92 tes / 12 suite lulus; `assembleDebug`, `assembleRelease`, dan `lint` sukses; lint 0 error dan 19 peringatan (targetSdk 35 vs 36, versi dependensi lebih baru, saran KTX, folder `mipmap-anydpi-v26`). APK rilis `Susui-v1.0.1.apk` (8.082.370 byte, SHA-256 `e3c0fff6…9a7c`) ditandatangani v2 dengan sertifikat `CN=Susui, O=Zoldy, C=ID` (SHA-256 `5bf26d3e…2145`); `apksigner verify` dan `aapt2 dump badging` cocok (`id.zoldy.susui`, 1.0.1, 10100, minSdk 26, targetSdk 35), 10 ilustrasi JPG ikut terbundel. **Belum diuji di perangkat** (lihat daftar cek manual).
