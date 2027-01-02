@@ -48,7 +48,9 @@ class SettingsStore(context: Context) {
         appSnoozeUntil = prefs.getLong(KEY_APP_SNOOZE_UNTIL, 0L),
         activeFeedStart = prefs.getLong(KEY_ACTIVE_FEED_START, -1L).takeIf { it > 0L },
         activeFeedSide = Side.fromKey(prefs.getString(KEY_ACTIVE_FEED_SIDE, null)),
-        activeFeedBoth = prefs.getBoolean(KEY_ACTIVE_FEED_BOTH, false)
+        activeFeedBoth = prefs.getBoolean(KEY_ACTIVE_FEED_BOTH, false),
+        // Fresh installs (empty prefs) see onboarding once; existing users who already have data skip it.
+        onboardingDone = prefs.getBoolean(KEY_ONBOARDING_DONE, prefs.all.isNotEmpty())
     )
 
     private fun write(s: AppSettings) {
@@ -81,6 +83,7 @@ class SettingsStore(context: Context) {
             .putLong(KEY_ACTIVE_FEED_START, s.activeFeedStart ?: -1L)
             .putString(KEY_ACTIVE_FEED_SIDE, s.activeFeedSide?.name)
             .putBoolean(KEY_ACTIVE_FEED_BOTH, s.activeFeedBoth)
+            .putBoolean(KEY_ONBOARDING_DONE, s.onboardingDone)
             .apply()
     }
 
@@ -136,6 +139,8 @@ class SettingsStore(context: Context) {
         it.copy(activeFeedStart = null, activeFeedSide = null, activeFeedBoth = false)
     }
 
+    fun setOnboardingDone(value: Boolean) = update { it.copy(onboardingDone = value) }
+
     companion object {
         const val PREFS_NAME = "susui_prefs"
         private const val KEY_REMINDER_ENABLED = "reminderEnabled"
@@ -166,5 +171,6 @@ class SettingsStore(context: Context) {
         private const val KEY_ACTIVE_FEED_START = "activeFeedStart"
         private const val KEY_ACTIVE_FEED_SIDE = "activeFeedSide"
         private const val KEY_ACTIVE_FEED_BOTH = "activeFeedBoth"
+        private const val KEY_ONBOARDING_DONE = "onboardingDone"
     }
 }

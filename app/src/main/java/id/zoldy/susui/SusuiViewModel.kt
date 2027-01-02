@@ -22,6 +22,7 @@ import id.zoldy.susui.encyclopedia.EncyclopediaContent
 import id.zoldy.susui.reminder.ReminderPolicy
 import id.zoldy.susui.ui.UiMessage
 import id.zoldy.susui.update.AppUpdateState
+import id.zoldy.susui.widget.SusuiWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -79,6 +80,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
                 return@launch
             }
             container.coordinator.refreshNow()
+            SusuiWidget.requestUpdate(appContext)
             val s = container.settings.state.value
             val next = s.nextReminderAt
             emit(
@@ -99,6 +101,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
                 return@launch
             }
             container.coordinator.refreshNow()
+            SusuiWidget.requestUpdate(appContext)
             if (withUndo) {
                 emit(UiMessage("Catatan dihapus", actionLabel = "Urungkan", action = { undoDelete(record) }))
             } else {
@@ -115,6 +118,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
                 return@launch
             }
             container.coordinator.refreshNow()
+            SusuiWidget.requestUpdate(appContext)
             emit("Catatan dikembalikan")
         }
     }
@@ -127,6 +131,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
                 return@launch
             }
             container.coordinator.refreshNow()
+            SusuiWidget.requestUpdate(appContext)
             emit("Semua catatan dihapus")
         }
     }
@@ -193,6 +198,8 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         val snapshot = container.settings.state.value
         if (snapshot.activeFeedStart != null) return
         container.settings.startFeeding(System.currentTimeMillis(), side)
+        container.notificationHelper.syncTimer(container.settings.state.value)
+        SusuiWidget.requestUpdate(appContext)
         emit("Timer menyusui dimulai · ${side.label}")
     }
 
@@ -202,6 +209,8 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         if (snapshot.activeFeedStart == null || current == Side.BOTH) return
         val next = FeedingTimer.otherSide(current)
         container.settings.switchFeedingSide()
+        container.notificationHelper.syncTimer(container.settings.state.value)
+        SusuiWidget.requestUpdate(appContext)
         emit("Pindah ke ${next.label}")
     }
 
@@ -212,16 +221,21 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         val side = FeedingTimer.finalSide(snapshot.activeFeedSide ?: Side.LEFT, snapshot.activeFeedBoth)
         val minutes = FeedingTimer.durationMinutes(start, System.currentTimeMillis())
         container.settings.clearFeeding()
+        container.notificationHelper.cancelTimer()
         saveRecord(id = null, side = side, startTime = start, durationMinutes = minutes)
     }
 
     fun cancelFeeding() {
         if (container.settings.state.value.activeFeedStart == null) return
         container.settings.clearFeeding()
+        container.notificationHelper.cancelTimer()
+        SusuiWidget.requestUpdate(appContext)
         emit("Timer menyusui dibatalkan")
     }
 
-    // ---- Appearance & encyclopedia ----
+    // ---- Onboarding & appearance ----
+
+    fun completeOnboarding() = container.settings.setOnboardingDone(true)
 
     fun setTheme(mode: ThemeMode) = container.settings.setThemeMode(mode)
 
@@ -321,6 +335,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
             }
             if (outcome.isSuccess) {
                 container.coordinator.refreshNow()
+                SusuiWidget.requestUpdate(appContext)
                 emit("${outcome.getOrThrow()} catatan dipulihkan")
             } else {
                 emit(if (outcome.exceptionOrNull() is BackupFormatException) "File cadangan tidak dikenali" else "Gagal memulihkan cadangan")

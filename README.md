@@ -3,16 +3,19 @@
 Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat menyusui, catatan sesi, dan ensiklopedia berbasis bukti dengan ilustrasi 2D. Bahasa Indonesia, offline-first, tanpa akun.
 
 - Paket: `id.zoldy.susui`
-- Versi: 1.0.4 (versionCode 10400)
+- Versi: 1.0.5 (versionCode 10500)
 - Android: 8.0+ (minSdk 26), targetSdk 35, compileSdk 36
 - Teknologi: Kotlin 2.1.21, Jetpack Compose (Material 3), Room 2.7.1 (KSP), AlarmManager, Gradle 8.11.1
 
 ## Fitur
 
+- **Onboarding** — tiga layar saat pertama kali dibuka: perkenalan timer/pengingat/ensiklopedia, daftar periksa izin (notifikasi, alarm tepat waktu, layar kunci, baterai) dengan tombol langsung ke pengaturan sistem, dan ringkasan privasi. Bisa dilewati; pengguna lama tidak melihatnya.
+- **Splash screen** — latar krem (gelap saat mode gelap) dengan lambang hati Susui di Android 12+ dan jendela peluncuran untuk versi lama; ikon adaptif sudah menyertakan layer `monochrome` untuk ikon bertema.
 - **Beranda** — ilustrasi storybook bergerak di bagian atas (napas pelan, cahaya jendela, bokeh, hati kecil, dan kilau lembut; berhenti saat aplikasi tidak di depan atau animasi sistem dimatikan), ringkasan hari ini, pengingat berikutnya, tombol `Mulai timer` / `Catat manual`, catatan terakhir, dan pintasan panduan.
-- **Timer menyusui** — pilih sisi (disarankan otomatis dari sisi terakhir), timer berjalan per detik, `Ganti sisi` (kedua sisi otomatis tercatat), `Selesai & simpan` → jadi catatan dan jadwal pengingat dihitung ulang. Sesi tetap tersimpan bila aplikasi ditutup atau perangkat reboot; durasi dibulatkan ke menit terdekat (minimal 1, maksimal 240 menit).
+- **Timer menyusui** — pilih sisi (disarankan otomatis dari sisi terakhir), timer berjalan per detik, `Ganti sisi` (kedua sisi otomatis tercatat), `Selesai & simpan` → jadi catatan dan jadwal pengingat dihitung ulang. Sesi tetap tersimpan bila aplikasi ditutup atau perangkat reboot; durasi dibulatkan ke menit terdekat (minimal 1, maksimal 240 menit). Saat timer berjalan, muncul notifikasi berjalan senyap dengan chronometer serta tombol `Ganti sisi` dan `Selesai` yang bekerja tanpa membuka aplikasi; notifikasi dipulihkan setelah reboot.
+- **Widget layar utama** — `Susui · Timer`: saat idle menampilkan ringkasan hari ini dan tombol `Mulai timer`; saat timer berjalan menampilkan chronometer, sisi aktif, `Ganti sisi`, dan `Selesai`. Semua aksi berjalan langsung dari launcher dan widget diperbarui setelah timer, catatan, atau pengingat berubah.
 - **Catat menyusui** — sisi kiri/kanan/keduanya, waktu mulai (bisa diubah, waktu masa depan > 1 menit digulung ke kemarin), durasi preset 10–30 menit atau `Lainnya` (1–240, opsional). Bisa diedit dan dihapus dengan `Urungkan`.
-- **Riwayat** — dikelompokkan per hari dengan ringkasan jumlah sesi, total menit, dan waktu menyusui terakhir.
+- **Riwayat** — rekap 7 hari berupa grafik batang (total sesi, total menit, rata-rata menit/hari, jumlah hari aktif; batang hari ini lebih tegas), lalu catatan dikelompokkan per hari dengan ringkasan jumlah sesi, total menit, dan waktu menyusui terakhir.
 - **Pengingat** — satu pengatur dengan alarm:
   - Interval 30–360 menit (langkah 15, bawaan **2 jam 30 menit**) dihitung dari waktu mulai sesi terakhir.
   - Sisi berikutnya bergilir otomatis atau dipilih manual.
@@ -20,7 +23,7 @@ Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat meny
   - Alarm penuh dengan layar kunci (`USE_FULL_SCREEN_INTENT`) plus notifikasi aksi `Catat` dan tombol tunda.
   - Tes notifikasi alarm langsung dari tab Pengingat atau menu `Notifikasi & alarm` di Pengaturan (bunyi, getar, dan tampilan sesuai pengaturan).
   - Dijadwalkan ulang setelah reboot, pembaruan aplikasi, perubahan waktu/zona waktu, dan saat izin berubah.
-- **Ensiklopedia** — 16 panduan bawaan (8 Menyusui, 8 Newborn) + 1 panduan baru `Makanan & minuman untuk Bunda menyusui` lewat pembaruan konten v2 (total 17) yang bisa dicari, dengan ilustrasi 2D gaya storybook hangat, langkah bergambar, kartu perbandingan perlekatan, daftar periksa, dan rujukan sumber (AAP, WHO/UNICEF, Kemenkes RI, CDC, ACOG, Cochrane/ABM, WHO IMCI). Panduan pilihan: `cara-menyusui-yang-benar` dan `tidur-aman-abc`. Panduan `tanda-bahaya-newborn` menampilkan kartu darurat `Telepon 119`.
+- **Ensiklopedia** — 17 panduan bawaan (9 Menyusui, 8 Newborn, termasuk `Makanan & minuman untuk Bunda menyusui`) yang bisa dicari, dengan ilustrasi 2D gaya storybook hangat, langkah bergambar, kartu perbandingan perlekatan, daftar periksa, dan rujukan sumber (AAP, WHO/UNICEF, Kemenkes RI, CDC, ACOG, Cochrane/ABM, WHO IMCI). Panduan pilihan: `cara-menyusui-yang-benar` dan `tidur-aman-abc`. Panduan `tanda-bahaya-newborn` menampilkan kartu darurat `Telepon 119`.
 - **Pengaturan** — tema (Sistem/Terang/Gelap), ukuran teks (Normal/Besar/Sangat besar), pembaruan konten otomatis (harian, bisa dibatasi Wi-Fi), pembaruan aplikasi lewat GitHub Releases, menu **Notifikasi & alarm** (izin notifikasi & alarm, pengaturan kanal `Notifikasi alarm` di sistem, `Tes notifikasi alarm`, pintasan pengaturan baterai), ekspor catatan ke CSV untuk bidan/dokter (UTF-8 dengan BOM, kolom Tanggal, Waktu mulai, Sisi, Durasi (menit), Waktu selesai), cadangkan/pulihkan file JSON lokal, hapus semua catatan, tentang/sumber/lisensi/privasi.
 
 ## Privasi
@@ -41,7 +44,7 @@ Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat meny
 - Pemeriksaan otomatis maksimal sekali per 24 jam saat aplikasi dibuka (bila `Pembaruan konten otomatis` aktif dan syarat Wi-Fi terpenuhi), atau manual lewat `Pengaturan → Perbarui konten sekarang`.
 - Unduhan diverifikasi SHA-256, ditulis atomik, dan divalidasi sebelum dipakai. Bila gagal, konten lama tetap dipakai. Versi yang berhasil dipasang disimpan di penyimpanan aplikasi dan menang atas aset bawaan.
 - Aplikasi hanya membaca `manifest.json` dan file yang ditunjuk field `file` di dalamnya.
-- Folder `content-pack/` di repo ini adalah kanal pembaruan konten di cabang `main`. Saat ini live: **v2, 17 artikel, 2027-01-02** (`sha256` `04f59030…0088`). Aset bawaan APK masih v1 (16 artikel); aplikasi yang terpasang akan mengambil v2 saat memeriksa pembaruan konten. Setiap kali konten berubah: naikkan `version` dan `updated` di `encyclopedia.json` + `manifest.json`, hitung ulang `sha256`, commit, dan push ke `main`. Salin ke aset bawaan hanya saat rilis APK berikutnya:
+- Folder `content-pack/` di repo ini adalah kanal pembaruan konten di cabang `main`. Saat ini live: **v2, 17 artikel, 2027-01-02** (`sha256` `04f59030…0088`). Sejak rilis APK v1.0.5, aset bawaan juga v2 (identik dengan `content-pack/encyclopedia.json`; dijaga oleh `BundledContentTest`). Setiap kali konten berubah: naikkan `version` dan `updated` di `encyclopedia.json` + `manifest.json`, hitung ulang `sha256`, commit, dan push ke `main`. Salin ke aset bawaan hanya saat rilis APK berikutnya:
 
 ```powershell
 # dari folder susui
@@ -91,11 +94,12 @@ Butuh JDK 17 dan Android SDK Platform 36.
 app/src/main/java/id/zoldy/susui/
   MainActivity.kt, SusuiApplication.kt, AppContainer.kt, SusuiViewModel.kt
   data/         Room, SettingsStore, BackupCodec, FeedingCsv, FeedingMath, FeedingTimer, SusuiFormat
-  reminder/     ReminderPolicy, ReminderCoordinator, ReminderScheduler, AlarmReceiver, BootReceiver, NotificationHelper
+  reminder/     ReminderPolicy, ReminderCoordinator, ReminderScheduler, AlarmReceiver, BootReceiver, NotificationHelper, TimerActionReceiver, TimerActions
   encyclopedia/ EncyclopediaModels, EncyclopediaParser, EncyclopediaRepository, EncyclopediaSearch, ContentUpdateManager
   update/       Version, ReleaseParser, UpdatePolicy, AppUpdateChecker, AppUpdateManager, ApkDownload, ApkInstaller
-  ui/           SusuiRoot, theme, components, home, record, history, reminder, alarm, encyclopedia, settings
-app/src/main/assets/content/encyclopedia_v1.json    konten bawaan (16 artikel, v1)
+  widget/       SusuiWidget, SusuiWidgetProvider (widget layar utama RemoteViews)
+  ui/           SusuiRoot, theme, components, onboarding, home, record, history, reminder, alarm, encyclopedia, settings
+app/src/main/assets/content/encyclopedia_v1.json    konten bawaan (17 artikel, v2)
 app/src/main/assets/licenses/OFL-PlusJakartaSans.txt
 app/src/main/res/drawable-nodpi/                    10 ilustrasi JPG (960×600 / 1056×512; latch 480×328), tepi menyatu dengan latar krem
 content-pack/                                       manifest.json + encyclopedia.json untuk kanal pembaruan konten
@@ -111,8 +115,10 @@ docs/superpowers/                                   spesifikasi & rencana implem
 
 ### Daftar cek manual di perangkat
 
-1. Pasang APK, buka aplikasi, pastikan Beranda tampil tanpa crash dan tanpa ikon rusak. Kartu ilustrasi di atas beranda bergerak halus; matikan animasi sistem lalu buka lagi — ilustrasi harus diam (statis).
-2. `Catat menyusui`: simpan sesi (sisi, waktu, durasi preset dan `Lainnya`), edit, hapus, lalu `Urungkan` dari snackbar. Timer: tekan `Mulai timer`, pilih sisi, pastikan timer berjalan tiap detik; coba `Ganti sisi` (catatan akhir harus `Kedua sisi`), `Selesai & simpan` (catatan muncul dengan sisi & durasi benar dan pengingat dihitung ulang), tutup paksa aplikasi saat timer berjalan lalu buka lagi (timer lanjut dari waktu mulai), dan `Batalkan timer` (tidak ada catatan baru).
+1. Pasang APK baru (hapus data dulu untuk menguji onboarding). Saat dibuka: splash krem dengan lambang hati (Android 12+), lalu onboarding 3 layar. Coba `Lewati` dan coba selesaikan sampai `Mulai pakai Susui`; di layar izin pastikan tiap tombol membuka pengaturan sistem yang benar dan status berubah menjadi centang saat kembali. Setelah selesai, buka lagi aplikasi — onboarding tidak boleh muncul lagi. Pasang di atas data lama: onboarding tidak boleh muncul. Pastikan Beranda tampil tanpa crash. Kartu ilustrasi di atas beranda bergerak halus; matikan animasi sistem lalu buka lagi — ilustrasi harus diam (statis).
+2. `Catat menyusui`: simpan sesi (sisi, waktu, durasi preset dan `Lainnya`), edit, hapus, lalu `Urungkan` dari snackbar. Timer: tekan `Mulai timer`, pilih sisi, pastikan timer berjalan tiap detik dan **notifikasi berjalan** muncul di panel notifikasi dengan chronometer serta tombol `Ganti sisi` / `Selesai`. Coba `Ganti sisi` dari notifikasi (label sisi di notifikasi ikut berubah), lalu `Selesai` dari notifikasi tanpa membuka aplikasi (catatan tersimpan, notifikasi hilang, pengingat dihitung ulang). Ulangi lewat tombol di aplikasi: `Ganti sisi` (catatan akhir harus `Kedua sisi`), `Selesai & simpan` (catatan muncul dengan sisi & durasi benar dan pengingat dihitung ulang), tutup paksa aplikasi saat timer berjalan lalu buka lagi (timer lanjut dari waktu mulai dan notifikasi kembali), reboot saat timer berjalan (notifikasi kembali setelah dibuka/reboot), dan `Batalkan timer` (tidak ada catatan baru, notifikasi hilang).
+2b. Widget: tambahkan widget `Susui · Timer` ke layar utama. Saat idle harus tampil ringkasan hari ini dan `Mulai timer`; tekan `Mulai timer` → timer mulai dan widget berganti ke chronometer + `Ganti sisi` + `Selesai`. Uji ketiga tombol dari launcher, lalu buka aplikasi untuk memastikan statusnya sama. Tambah/edit/hapus catatan dan ubah interval pengingat — teks ringkasan dan jam `Pengingat` di widget harus ikut berubah. Uji juga widget di mode gelap launcher (widget tetap memakai palet kremnya sendiri).
+2c. Riwayat: setelah ada catatan beberapa hari (atau ubah tanggal catatan), kartu `Rekap 7 hari` harus tampil dengan 7 batang Sen–Min (atau sesuai hari), angka menit di atas batang, batang hari ini lebih tegas, dan total/rata-rata cocok dengan daftar. Bila tidak ada catatan dalam 7 hari, kartu tidak tampil.
 3. Pengingat: aktifkan, izinkan notifikasi + alarm tepat waktu. Set `interval` 30 menit, catat sesi, pastikan alarm berbunyi pada waktu mulai + interval; coba tombol tunda di notifikasi (label mengikuti `Lama tunda`, bawaan `Tunda 15 mnt`) dan pilih `Lama tunda` 10/30/60 menit di tab Pengingat, lalu pastikan alarm berikutnya bergeser sesuai durasi.
 4. Kunci layar, tunggu alarm: layar alarm penuh muncul (izin `USE_FULL_SCREEN_INTENT`), tombol `Catat` dan empat tombol tunda `10 mnt`, `15 mnt`, `30 mnt`, `60 mnt` bekerja.
 5. Jam tenang: aktifkan 22.00–05.00, pastikan alarm di dalam rentang memakai mode senyap/getar.
@@ -126,7 +132,7 @@ docs/superpowers/                                   spesifikasi & rencana implem
 
 ## Catatan untuk peninjau
 
-- **Konten medis**: 17 artikel (16 bawaan + 1 lewat pembaruan konten v2) ditulis dengan bahasa sederhana berdasarkan pedoman publik yang dirujuk di tiap artikel dan halaman Tentang. Konten **belum ditinjau bidan/dokter** dan tidak diklaim demikian di aplikasi. Lakukan tinjauan klinis sebelum rilis publik.
+- **Konten medis**: 17 artikel (bawaan v2; 1 artikel `Makanan & minuman untuk Bunda menyusui` ditambahkan lewat kanal pembaruan konten) ditulis dengan bahasa sederhana berdasarkan pedoman publik yang dirujuk di tiap artikel dan halaman Tentang. Konten **belum ditinjau bidan/dokter** dan tidak diklaim demikian di aplikasi. Lakukan tinjauan klinis sebelum rilis publik.
 - **Ilustrasi**: 10 ilustrasi 2D gaya storybook hangat (v1.0.1) dibuat dengan bantuan Gemini (Nano Banana) mengikuti referensi gaya pengguna; berkas JPG ada di `res/drawable-nodpi/`, sumber resolusi penuh di `design/illustrations/ai/` (tidak di-commit). SVG lama di `design/illustrations/` tidak lagi dipakai aplikasi. Bukan foto dan bukan gambar berlisensi pihak ketiga.
 - **Lisensi**: Plus Jakarta Sans (SIL OFL 1.1, berkas lisensi dibundel di aset); pustaka AndroidX/Kotlin/Material Icons (Apache 2.0); ikon vektor khusus di `ui/components/AppIcons.kt`.
 - **Keystore & token**: `keystore/susui.jks` dan `local.properties` tidak di-commit (lihat `.gitignore`). Jangan menaruh token GitHub atau kata sandi di file yang dilacak git.

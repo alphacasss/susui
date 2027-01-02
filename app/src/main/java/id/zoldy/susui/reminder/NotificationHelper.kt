@@ -26,7 +26,7 @@ class NotificationHelper(context: Context) {
     fun ensureChannels(settings: AppSettings) {
         val nm = appContext.getSystemService(NotificationManager::class.java) ?: return
         val loudId = channelId(settings.soundTone, settings.vibrationEnabled)
-        val keep = setOf(loudId, QUIET_CHANNEL_ID)
+        val keep = setOf(loudId, QUIET_CHANNEL_ID, TIMER_CHANNEL_ID)
         nm.notificationChannels.map { it.id }
             .filter { it.startsWith(CHANNEL_PREFIX) && it !in keep }
             .forEach { nm.deleteNotificationChannel(it) }
@@ -60,6 +60,85 @@ class NotificationHelper(context: Context) {
                 lockscreenVisibility = Notification.VISIBILITY_PUBLIC
             }
             nm.createNotificationChannel(quiet)
+        }
+        ensureTimerChannel(nm)
+    }
+
+    private fun ensureTimerChannel(nm: NotificationManager? = appContext.getSystemService(NotificationManager::class.java)) {
+        if (nm == null || nm.getNotificationChannel(TIMER_CHANNEL_ID) != null) return
+        val timer = NotificationChannel(TIMER_CHANNEL_ID, "Timer menyusui berjalan", NotificationManager.IMPORTANCE_LOW).apply {
+            description = "Menampilkan timer menyusui yang sedang berjalan di panel notifikasi"
+            setSound(null, null)
+            enableVibration(false)
+            setShowBadge(false)
+            lockscreenVisibility = Notification.VISIBILITY_PUBLIC
+        }
+        nm.createNotificationChannel(timer)
+    }
+
+    /**
+     * Ongoing, silent notification with a live chronometer for the running feeding timer. It keeps
+     * updating in the shade even when the app is swiped away, and its actions work without opening
+     * the app (handled by [TimerActionReceiver]).
+     */
+    fun showTimer(startAt: Long, side: Side, both: Boolean) {
+        ensureTimerChannel()
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(appContext, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) return
+        val currentSide = if (both) Side.BOTH else side
+        val piFlags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        val openIntent = Intent(appContext, MainActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+        }
+        val openPi = PendingIntent.getActivity(appContext, ReminderIntents.REQUEST_OPEN_TIMER, openIntent, piFlags)
+        val switchPi = PendingIntent.getBroadcast(
+            appContext,
+            ReminderIntents.REQUEST_TIMER_SWITCH,
+            Intent(appContext, TimerActionReceiver::class.java).setAction(ReminderIntents.ACTION_TIMER_SWITCH),
+            piFlags
+        )
+        val finishPi = PendingIntent.getBroadcast(
+            appContext,
+            ReminderIntents.REQUEST_TIMER_FINISH,
+            Intent(appContext, TimerActionReceiver::class.java).setAction(ReminderIntents.ACTION_TIMER_FINISH),
+            piFlags
+        )
+        val text = if (currentSide == Side.BOTH) {
+            "Kedua sisi · ketuk untuk membuka"
+        } else {
+            "${currentSide.label} · ketuk untuk membuka"
+        }
+        val builder = NotificationCompat.Builder(appContext, TIMER_CHANNEL_ID)
+            .setSmallIcon(R.drawable.ic_stat_susui)
+            .setContentTitle("Menyusui berlangsung")
+            .setContentText(text)
+            .setPriority(NotificationCompat.PRIORITY_LOW)
+            .setCategory(NotificationCompat.CATEGORY_STOPWATCH)
+            .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setSilent(true)
+            .setShowWhen(true)
+            .setWhen(startAt)
+            .setUsesChronometer(true)
+            .setContentIntent(openPi)
+            .addAction(0, "Selesai", finishPi)
+        if (currentSide != Side.BOTH) builder.addAction(0, "Ganti sisi", switchPi)
+        runCatching { NotificationManagerCompat.from(appContext).notify(ReminderIntents.NOTIF_ID_TIMER, builder.build()) }
+    }
+
+    fun cancelTimer() {
+        runCatching { NotificationManagerCompat.from(appContext).cancel(ReminderIntents.NOTIF_ID_TIMER) }
+    }
+
+    /** Makes the ongoing notification match the persisted timer state (posts, refreshes, or clears it). */
+    fun syncTimer(settings: AppSettings) {
+        val start = settings.activeFeedStart
+        if (start != null) {
+            showTimer(start, settings.activeFeedSide ?: Side.LEFT, settings.activeFeedBoth)
+        } else {
+            cancelTimer()
         }
     }
 
@@ -159,6 +238,7 @@ class NotificationHelper(context: Context) {
     companion object {
         const val CHANNEL_PREFIX = "reminder_"
         const val QUIET_CHANNEL_ID = "reminder_quiet"
+        const val TIMER_CHANNEL_ID = "timer_berjalan"
         const val REQUEST_OPEN_ALARM = 3001
         const val REQUEST_RECORD_ACTION = 3003
         const val REQUEST_SNOOZE_ACTION = 3004

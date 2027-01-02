@@ -4,6 +4,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import id.zoldy.susui.SusuiApplication
+import id.zoldy.susui.widget.SusuiWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -26,6 +27,9 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 app.container.coordinator.rescheduleAfterBoot()
+                // The notification shade is cleared on reboot; restore the running-timer notification.
+                app.container.notificationHelper.syncTimer(app.container.settings.state.value)
+                SusuiWidget.requestUpdate(app)
             } finally {
                 pending.finish()
             }

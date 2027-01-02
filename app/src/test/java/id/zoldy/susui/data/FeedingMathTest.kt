@@ -2,6 +2,7 @@ package id.zoldy.susui.data
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -55,5 +56,44 @@ class FeedingMathTest {
     @Test fun dayLabel_forOlderDayUsesShortDate() {
         val groups = FeedingMath.groupByDay(records, LocalDate.of(2027, 1, 10), zone)
         assertEquals(listOf("2 Jan", "1 Jan"), groups.map { it.label })
+    }
+
+    @Test fun weekRecap_bucketsLastSevenDaysOldestFirst() {
+        val now = at(2, 9)
+        val recap = FeedingMath.weekRecap(records, now, zone)
+        assertEquals(7, recap.days.size)
+        // 2 Jan 2027 is a Saturday, so the window runs Min 27 Dec .. Sab 2 Jan.
+        assertEquals(listOf("Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"), recap.days.map { it.label })
+        assertEquals(LocalDate.of(2026, 12, 27), recap.days.first().day)
+        assertEquals(LocalDate.of(2027, 1, 2), recap.days.last().day)
+        assertEquals(5, recap.totalCount)
+        assertEquals(65, recap.totalMinutes)
+        assertEquals(2, recap.activeDays)
+        assertEquals(9, recap.averageMinutesPerDay) // 65 / 7 = 9.29 -> 9
+        assertEquals(35, recap.maxMinutes)
+        val yesterday = recap.days[5]
+        assertEquals(3, yesterday.count)
+        assertEquals(35, yesterday.totalMinutes)
+        val today = recap.days[6]
+        assertEquals(2, today.count)
+        assertEquals(30, today.totalMinutes)
+    }
+
+    @Test fun weekRecap_ignoresRecordsOutsideWindowAndMissingDurations() {
+        val now = at(20, 12)
+        val outside = records + FeedingRecord(id = 99, startTime = at(3, 8), side = Side.LEFT, durationMinutes = 40)
+        val recap = FeedingMath.weekRecap(outside, now, zone)
+        assertEquals(0, recap.totalCount)
+        assertEquals(0, recap.totalMinutes)
+        assertEquals(0, recap.activeDays)
+        assertEquals(0, recap.averageMinutesPerDay)
+        assertEquals(0, recap.maxMinutes)
+        assertTrue(recap.days.all { it.count == 0 && it.totalMinutes == 0 })
+
+        val undated = listOf(FeedingRecord(id = 1, startTime = at(20, 6), side = Side.LEFT, durationMinutes = null))
+        val one = FeedingMath.weekRecap(undated, now, zone)
+        assertEquals(1, one.totalCount)
+        assertEquals(0, one.totalMinutes)
+        assertEquals(1, one.activeDays)
     }
 }

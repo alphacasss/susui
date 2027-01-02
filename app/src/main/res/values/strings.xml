@@ -1,4 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Susui</string>
+    <string name="widget_label">Susui · Timer</string>
+    <string name="widget_description">Timer menyusui, ringkasan hari ini, dan pengingat berikutnya</string>
+    <string name="widget_next_default">Pengingat —</string>
+    <string name="widget_no_records">Belum ada catatan hari ini</string>
+    <string name="widget_start">Mulai timer</string>
+    <string name="widget_side_default">Sisi kiri</string>
+    <string name="widget_switch">Ganti sisi</string>
+    <string name="widget_finish">Selesai</string>
 </resources>

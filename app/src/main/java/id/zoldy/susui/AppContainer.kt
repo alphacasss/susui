@@ -44,6 +44,7 @@ class AppContainer(context: Context) {
             if (oneTimeSetupStarted.compareAndSet(false, true)) {
                 val snapshot = settings.state.value
                 runCatching { notificationHelper.ensureChannels(snapshot) }
+                runCatching { notificationHelper.syncTimer(snapshot) }
                 runCatching {
                     if (snapshot.reminderEnabled) {
                         if (snapshot.nextReminderAt == null) coordinator.refreshNow() else coordinator.rescheduleAfterBoot()

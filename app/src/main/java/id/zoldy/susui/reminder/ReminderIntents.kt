@@ -8,6 +8,15 @@ object ReminderIntents {
     const val REQUEST_MAIN = 1001
     const val REQUEST_SNOOZE = 1002
     const val NOTIF_ID = 2001
+
+    /** Ongoing "timer is running" notification and its actions (notification + home-screen widget). */
+    const val NOTIF_ID_TIMER = 2003
+    const val ACTION_TIMER_START = "id.zoldy.susui.action.TIMER_START"
+    const val ACTION_TIMER_SWITCH = "id.zoldy.susui.action.TIMER_SWITCH"
+    const val ACTION_TIMER_FINISH = "id.zoldy.susui.action.TIMER_FINISH"
+    const val REQUEST_OPEN_TIMER = 3010
+    const val REQUEST_TIMER_SWITCH = 3011
+    const val REQUEST_TIMER_FINISH = 3012
 }
 
 /** Activity extras used by notification actions and the alarm screen. */

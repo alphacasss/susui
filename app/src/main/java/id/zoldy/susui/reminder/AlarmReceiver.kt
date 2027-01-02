@@ -9,6 +9,7 @@ import android.os.PowerManager
 import androidx.core.app.NotificationManagerCompat
 import id.zoldy.susui.SusuiApplication
 import id.zoldy.susui.data.Side
+import id.zoldy.susui.widget.SusuiWidget
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -42,6 +43,7 @@ class AlarmReceiver : BroadcastReceiver() {
         if (action == ReminderIntents.ACTION_SNOOZE_REQUEST) {
             container.coordinator.onSnoozeRequested()
             container.notificationHelper.cancelReminder()
+            SusuiWidget.requestUpdate(app)
             return
         }
         if (!settings.reminderEnabled) {
@@ -91,6 +93,7 @@ class AlarmReceiver : BroadcastReceiver() {
             } else {
                 container.coordinator.onSnoozeFired(now)
             }
+            SusuiWidget.requestUpdate(app)
         } finally {
             runCatching { if (wakeLock?.isHeld == true) wakeLock.release() }
         }

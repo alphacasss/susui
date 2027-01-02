@@ -55,6 +55,7 @@ import id.zoldy.susui.ui.encyclopedia.ArticleScreen
 import id.zoldy.susui.ui.encyclopedia.EncyclopediaScreen
 import id.zoldy.susui.ui.history.HistoryScreen
 import id.zoldy.susui.ui.home.HomeScreen
+import id.zoldy.susui.ui.onboarding.OnboardingScreen
 import id.zoldy.susui.ui.record.RecordSheet
 import id.zoldy.susui.ui.record.RecordSheetTarget
 import id.zoldy.susui.ui.reminder.ReminderScreen
@@ -76,6 +77,7 @@ object Routes {
     const val APP_UPDATE = "appUpdate"
     const val ABOUT = "about"
     const val ALARM = "alarm"
+    const val ONBOARDING = "onboarding"
 
     fun article(id: String): String = "article/$id"
 }
@@ -99,6 +101,8 @@ fun SusuiRoot(vm: SusuiViewModel, events: Flow<AppEvent>) {
     val snackbarHostState = remember { SnackbarHostState() }
     var recordTarget by remember { mutableStateOf<RecordSheetTarget?>(null) }
     val appUpdate by vm.appUpdate.collectAsStateWithLifecycle()
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val startDestination = remember { if (settings.onboardingDone) Routes.HOME else Routes.ONBOARDING }
     var shownUpdateMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
@@ -175,9 +179,21 @@ fun SusuiRoot(vm: SusuiViewModel, events: Flow<AppEvent>) {
     ) { innerPadding ->
         NavHost(
             navController = nav,
-            startDestination = Routes.HOME,
+            startDestination = startDestination,
             modifier = Modifier.fillMaxSize()
         ) {
+            composable(Routes.ONBOARDING) {
+                OnboardingScreen(
+                    vm = vm,
+                    modifier = Modifier.fillMaxSize().padding(innerPadding),
+                    onDone = {
+                        nav.navigate(Routes.HOME) {
+                            popUpTo(Routes.ONBOARDING) { inclusive = true }
+                            launchSingleTop = true
+                        }
+                    }
+                )
+            }
             composable(Routes.HOME) {
                 HomeScreen(
                     vm = vm,

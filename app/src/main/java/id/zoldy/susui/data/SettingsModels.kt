@@ -51,5 +51,6 @@ data class AppSettings(
     val appSnoozeUntil: Long = 0L,
     val activeFeedStart: Long? = null,
     val activeFeedSide: Side? = null,
-    val activeFeedBoth: Boolean = false
+    val activeFeedBoth: Boolean = false,
+    val onboardingDone: Boolean = true
 )

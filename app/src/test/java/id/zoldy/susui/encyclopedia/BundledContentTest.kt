@@ -21,19 +21,20 @@ class BundledContentTest {
     @Test fun bundledPackParsesWithExpectedShape() {
         val content = EncyclopediaParser.parse(readAsset())
         assertEquals(1, content.schema)
-        assertEquals(1, content.version)
-        assertEquals("2027-01-01", content.updated)
-        assertEquals(16, content.articles.size)
+        assertEquals(2, content.version)
+        assertEquals("2027-01-02", content.updated)
+        assertEquals(17, content.articles.size)
 
         val bf = content.articlesIn(EncyclopediaDomain.BREASTFEEDING)
         val nb = content.articlesIn(EncyclopediaDomain.NEWBORN)
-        assertEquals(8, bf.size)
+        assertEquals(9, bf.size)
         assertEquals(8, nb.size)
 
         assertEquals(2, content.countIn(EncyclopediaDomain.BREASTFEEDING, "Perlekatan"))
         assertEquals(2, content.countIn(EncyclopediaDomain.BREASTFEEDING, "Tanda lapar"))
         assertEquals(3, content.countIn(EncyclopediaDomain.BREASTFEEDING, "Suplai ASI"))
         assertEquals(1, content.countIn(EncyclopediaDomain.BREASTFEEDING, "Tanda bahaya"))
+        assertEquals(1, content.countIn(EncyclopediaDomain.BREASTFEEDING, "Nutrisi Bunda"))
         assertEquals(1, content.countIn(EncyclopediaDomain.NEWBORN, "Tidur aman"))
         assertEquals(1, content.countIn(EncyclopediaDomain.NEWBORN, "Menenangkan"))
         assertEquals(4, content.countIn(EncyclopediaDomain.NEWBORN, "Perawatan"))
@@ -109,10 +110,14 @@ class BundledContentTest {
         assertEquals("tidur-aman-abc", content.featuredFor(EncyclopediaDomain.NEWBORN)?.id)
     }
 
-    @Test fun contentPackMatchesManifestAndIsNewerThanBundled() {
+    @Test fun contentPackMatchesManifestAndBundledAsset() {
         val asset = EncyclopediaParser.parse(readAsset())
         val packFile = File("../content-pack/encyclopedia.json")
         assertTrue("content-pack/encyclopedia.json harus ada", packFile.isFile)
+        assertTrue(
+            "aset bawaan harus identik dengan content-pack untuk rilis ini",
+            File("src/main/assets/content/encyclopedia_v1.json").readBytes().contentEquals(packFile.readBytes())
+        )
 
         val manifestFile = File("../content-pack/manifest.json")
         assertTrue("content-pack/manifest.json harus ada", manifestFile.isFile)
@@ -128,7 +133,7 @@ class BundledContentTest {
         val pack = EncyclopediaParser.parse(packFile.readText(Charsets.UTF_8))
         assertEquals(manifest.version, pack.version)
         assertEquals(manifest.updated, pack.updated)
-        assertTrue("pack harus lebih baru dari konten bawaan", pack.version > asset.version)
+        assertEquals(asset.version, pack.version)
         assertEquals(17, pack.articles.size)
 
         val baru = pack.byId("makanan-dan-minuman-bunda-menyusui")
