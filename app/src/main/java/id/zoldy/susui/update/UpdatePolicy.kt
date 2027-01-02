@@ -4,7 +4,10 @@ package id.zoldy.susui.update
 object UpdatePolicy {
     const val CONNECT_TIMEOUT_MS = 15_000
     const val READ_TIMEOUT_MS = 30_000
-    const val AUTO_CHECK_MS = 24L * 60L * 60L * 1000L
+    /** Foreground auto checks are cheap (one small JSON), so poll often enough to catch a release the same day. */
+    const val AUTO_CHECK_MS = 15L * 60L * 1000L
+    /** Opening the update screen re-checks when the last result is older than this. */
+    const val SCREEN_REFRESH_MS = 30L * 1000L
     const val SNOOZE_MS = 24L * 60L * 60L * 1000L
     const val RETRY_MS = 15L * 60L * 1000L
     const val DOWNLOAD = "Unduh & pasang"
@@ -26,8 +29,16 @@ object UpdatePolicy {
     fun shouldAutoCheck(autoEnabled: Boolean, lastChecked: Long, now: Long, force: Boolean): Boolean {
         if (force) return true
         if (!autoEnabled) return false
-        if (lastChecked <= 0L) return true
+        // A zero or future timestamp (fresh install, clock moved back) must not block checks.
+        if (lastChecked <= 0L || now < lastChecked) return true
         return now - lastChecked >= AUTO_CHECK_MS
+    }
+
+    /** The update screen always re-checks when it opens unless a very recent result exists. */
+    fun shouldRefreshOnScreen(checking: Boolean, downloading: Boolean, lastChecked: Long, now: Long): Boolean {
+        if (checking || downloading) return false
+        if (lastChecked <= 0L || now < lastChecked) return true
+        return now - lastChecked >= SCREEN_REFRESH_MS
     }
 
     /**

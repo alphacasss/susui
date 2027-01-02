@@ -61,6 +61,18 @@ class AppUpdateManager(
 
     fun checkNow() = launchCheck(showErrors = true)
 
+    /**
+     * Called when the update screen opens: silently re-checks when the cached result is stale, so the
+     * screen never keeps showing an old "up to date" card from before a release existed.
+     */
+    fun refreshIfStale() {
+        val snapshot = _state.value
+        val now = clock()
+        val last = if (snapshot.lastChecked > 0L) snapshot.lastChecked else settings.state.value.appLastChecked
+        if (!UpdatePolicy.shouldRefreshOnScreen(snapshot.checking, snapshot.downloading, last, now)) return
+        launchCheck(showErrors = false)
+    }
+
     private fun launchCheck(showErrors: Boolean) {
         val snapshot = _state.value
         if (snapshot.checking || snapshot.downloading) return
@@ -163,6 +175,9 @@ class AppUpdateManager(
     fun dismiss() {
         _state.update { it.copy(dialogVisible = false) }
     }
+
+    /** Called when the app returns to the foreground: checks now if the cadence allows it. */
+    fun onForeground() = autoCheckIfDue()
 
     fun openReleasePage() {
         val release = _state.value.available

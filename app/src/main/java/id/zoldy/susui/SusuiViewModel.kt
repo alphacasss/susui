@@ -275,6 +275,8 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
 
     fun checkAppUpdateNow() = container.appUpdateManager.checkNow()
 
+    fun refreshAppUpdate() = container.appUpdateManager.refreshIfStale()
+
     fun downloadAppUpdate() = container.appUpdateManager.download()
 
     fun snoozeAppUpdate() = container.appUpdateManager.snooze()

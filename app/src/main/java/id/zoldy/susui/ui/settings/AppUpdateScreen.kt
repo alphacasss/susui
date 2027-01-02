@@ -19,6 +19,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -55,6 +56,9 @@ fun AppUpdateScreen(
     val update by vm.appUpdate.collectAsStateWithLifecycle()
     val release = update.available
     val busy = update.checking || update.downloading
+
+    // Opening this screen checks by itself when the last result is stale (or from before a release).
+    LaunchedEffect(Unit) { vm.refreshAppUpdate() }
 
     Column(
         modifier = modifier
@@ -110,7 +114,7 @@ fun AppUpdateScreen(
         SettingGroup(title = "Pemeriksaan") {
             SettingRow(
                 title = "Periksa otomatis",
-                subtitle = "Sekali per 24 jam saat aplikasi dibuka",
+                subtitle = "Otomatis saat aplikasi dibuka (maks. tiap 15 menit)",
                 icon = AppIcons.Refresh,
                 trailing = {
                     SusuiSwitch(

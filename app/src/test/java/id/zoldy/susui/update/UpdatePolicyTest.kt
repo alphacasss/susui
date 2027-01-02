@@ -41,6 +41,24 @@ class UpdatePolicyTest {
         assertTrue(UpdatePolicy.shouldAutoCheck(true, 1000L + day - 1, 1000L + day, force = true))
     }
 
+    @Test fun autoCheckCadenceIsFifteenMinutesAndToleratesClockRollback() {
+        assertEquals(15L * 60L * 1000L, UpdatePolicy.AUTO_CHECK_MS)
+        assertTrue(UpdatePolicy.shouldAutoCheck(true, 5_000_000L, 1_000L, force = false))
+        assertTrue(UpdatePolicy.shouldAutoCheck(true, 1000L, 1000L + UpdatePolicy.AUTO_CHECK_MS, force = false))
+        assertFalse(UpdatePolicy.shouldAutoCheck(true, 1000L, 1000L + UpdatePolicy.AUTO_CHECK_MS - 1, force = false))
+    }
+
+    @Test fun updateScreenRefreshesWhenResultIsStale() {
+        val now = 10_000_000L
+        val fresh = now - UpdatePolicy.SCREEN_REFRESH_MS + 1
+        assertFalse(UpdatePolicy.shouldRefreshOnScreen(false, false, fresh, now))
+        assertTrue(UpdatePolicy.shouldRefreshOnScreen(false, false, now - UpdatePolicy.SCREEN_REFRESH_MS, now))
+        assertTrue(UpdatePolicy.shouldRefreshOnScreen(false, false, 0L, now))
+        assertTrue(UpdatePolicy.shouldRefreshOnScreen(false, false, now + 5_000L, now))
+        assertFalse(UpdatePolicy.shouldRefreshOnScreen(true, false, 0L, now))
+        assertFalse(UpdatePolicy.shouldRefreshOnScreen(false, true, 0L, now))
+    }
+
     @Test fun failedCheckRetriesAfterShortBackoff() {
         val now = 10_000_000L
         assertTrue(UpdatePolicy.shouldRetryAfterFailure(0L, now))

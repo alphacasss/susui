@@ -44,6 +44,7 @@ class AppUpdateCheckerTest {
         requested: MutableList<String> = mutableListOf()
     ): AppUpdateChecker = AppUpdateChecker(
         repo = "alphacasss/susui",
+        now = { 12345L },
         openConnection = { url ->
             requested.add(url)
             if (url.startsWith("https://api.github.com/")) {
@@ -61,7 +62,7 @@ class AppUpdateCheckerTest {
         assertEquals(10100, info.versionCode)
         assertEquals("Catatan rilis.", info.notes)
         assertEquals("https://github.com/alphacasss/susui/releases/download/v1.1.0/Susui-v1.1.0.apk", info.apkUrl)
-        assertEquals(listOf("https://api.github.com/repos/alphacasss/susui/releases/latest"), requested)
+        assertEquals(listOf("https://api.github.com/repos/alphacasss/susui/releases/latest?_=12345"), requested)
     }
 
     @Test fun apiFailureFallsBackToLatestRedirect() {
@@ -74,8 +75,8 @@ class AppUpdateCheckerTest {
         assertEquals("", info.notes)
         assertEquals(
             listOf(
-                "https://api.github.com/repos/alphacasss/susui/releases/latest",
-                "https://github.com/alphacasss/susui/releases/latest"
+                "https://api.github.com/repos/alphacasss/susui/releases/latest?_=12345",
+                "https://github.com/alphacasss/susui/releases/latest?_=12345"
             ),
             requested
         )
@@ -92,6 +93,25 @@ class AppUpdateCheckerTest {
 
     @Test fun nonRedirectFallbackAnswerReturnsNull() {
         assertNull(checker(apiCode = 503, apiBody = "", webCode = 200, location = "https://github.com/alphacasss/susui/releases/tag/v1.2.3").checkLatest())
+    }
+
+    @Test fun everyCheckUsesAFreshCacheBuster() {
+        val requested = mutableListOf<String>()
+        var tick = 1000L
+        val checker = AppUpdateChecker(
+            repo = "alphacasss/susui",
+            now = { tick },
+            openConnection = { url ->
+                requested.add(url)
+                FakeConnection(url, if (url.startsWith("https://api.github.com/")) 200 else 302, releaseJson, "https://github.com/alphacasss/susui/releases/tag/v1.2.3")
+            }
+        )
+        checker.checkLatest()
+        tick = 2000L
+        checker.checkLatest()
+        assertEquals(2, requested.size)
+        assertEquals("https://api.github.com/repos/alphacasss/susui/releases/latest?_=1000", requested[0])
+        assertEquals("https://api.github.com/repos/alphacasss/susui/releases/latest?_=2000", requested[1])
     }
 
     @Test fun blankRepoNeverOpensConnection() {

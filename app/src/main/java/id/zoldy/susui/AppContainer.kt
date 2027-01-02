@@ -53,7 +53,7 @@ class AppContainer(context: Context) {
                     }
                 }
             }
-            runCatching { appUpdateManager.autoCheckIfDue() }
+            runCatching { appUpdateManager.onForeground() }
             runCatching { contentUpdateManager.autoCheckIfDue() }
         }
     }
