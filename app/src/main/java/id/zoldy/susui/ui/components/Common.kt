@@ -62,6 +62,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import id.zoldy.susui.R
 import id.zoldy.susui.ui.theme.colors
 import kotlinx.coroutines.delay
@@ -510,9 +511,17 @@ fun SusuiDialog(
     title: String,
     onDismissRequest: () -> Unit,
     content: @Composable ColumnScope.() -> Unit,
-    actions: (@Composable ColumnScope.() -> Unit)? = null
+    actions: (@Composable ColumnScope.() -> Unit)? = null,
+    dismissOnBackPress: Boolean = true,
+    dismissOnClickOutside: Boolean = true
 ) {
-    Dialog(onDismissRequest = onDismissRequest) {
+    Dialog(
+        onDismissRequest = onDismissRequest,
+        properties = DialogProperties(
+            dismissOnBackPress = dismissOnBackPress,
+            dismissOnClickOutside = dismissOnClickOutside
+        )
+    ) {
         Surface(
             shape = RoundedCornerShape(26.dp),
             color = colors.surface,

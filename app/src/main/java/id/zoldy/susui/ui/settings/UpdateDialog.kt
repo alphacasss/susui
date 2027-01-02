@@ -31,6 +31,10 @@ fun UpdateDialog(
     SusuiDialog(
         title = "Versi baru tersedia",
         onDismissRequest = onDismiss,
+        // An update prompt must not vanish from an accidental tap outside or the Back button:
+        // the user picks "Unduh & pasang", "Buka di GitHub", or "Nanti" (snooze 24 jam).
+        dismissOnBackPress = false,
+        dismissOnClickOutside = false,
         content = {
             Text(
                 text = "Susui $tag sudah tersedia.",

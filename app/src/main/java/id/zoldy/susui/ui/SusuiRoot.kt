@@ -26,6 +26,7 @@ import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -41,6 +42,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -64,6 +68,8 @@ import id.zoldy.susui.ui.settings.AppUpdateScreen
 import id.zoldy.susui.ui.settings.SettingsScreen
 import id.zoldy.susui.ui.settings.UpdateDialog
 import id.zoldy.susui.ui.theme.colors
+import id.zoldy.susui.update.UpdatePolicy
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
 
@@ -105,6 +111,31 @@ fun SusuiRoot(vm: SusuiViewModel, events: Flow<AppEvent>) {
     val startDestination = remember { if (settings.onboardingDone) Routes.HOME else Routes.ONBOARDING }
     var shownUpdateMessage by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
+
+    // While the app stays open in the foreground, re-evaluate the update check every minute so a
+    // release published in the meantime is offered without backgrounding/foregrounding the app.
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var foreground by remember {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED))
+    }
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_RESUME -> foreground = true
+                Lifecycle.Event.ON_PAUSE -> foreground = false
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    LaunchedEffect(foreground) {
+        if (!foreground) return@LaunchedEffect
+        while (true) {
+            delay(UpdatePolicy.FOREGROUND_TICK_MS)
+            vm.autoCheckAppUpdate()
+        }
+    }
 
     val goHome: () -> Unit = {
         nav.navigate(Routes.HOME) {

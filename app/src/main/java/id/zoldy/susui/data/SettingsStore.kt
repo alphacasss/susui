@@ -44,6 +44,7 @@ class SettingsStore(context: Context) {
         contentLastChecked = prefs.getLong(KEY_CONTENT_CHECKED, 0L),
         appAutoUpdate = prefs.getBoolean(KEY_APP_AUTO, true),
         appLastChecked = prefs.getLong(KEY_APP_CHECKED, 0L),
+        appCheckedVersion = prefs.getInt(KEY_APP_CHECKED_VERSION, 0),
         appSnoozeVersion = prefs.getInt(KEY_APP_SNOOZE_VERSION, 0),
         appSnoozeUntil = prefs.getLong(KEY_APP_SNOOZE_UNTIL, 0L),
         activeFeedStart = prefs.getLong(KEY_ACTIVE_FEED_START, -1L).takeIf { it > 0L },
@@ -78,6 +79,7 @@ class SettingsStore(context: Context) {
             .putLong(KEY_CONTENT_CHECKED, s.contentLastChecked)
             .putBoolean(KEY_APP_AUTO, s.appAutoUpdate)
             .putLong(KEY_APP_CHECKED, s.appLastChecked)
+            .putInt(KEY_APP_CHECKED_VERSION, s.appCheckedVersion)
             .putInt(KEY_APP_SNOOZE_VERSION, s.appSnoozeVersion)
             .putLong(KEY_APP_SNOOZE_UNTIL, s.appSnoozeUntil)
             .putLong(KEY_ACTIVE_FEED_START, s.activeFeedStart ?: -1L)
@@ -111,7 +113,9 @@ class SettingsStore(context: Context) {
     }
     fun setContentLastChecked(value: Long) = update { it.copy(contentLastChecked = value) }
     fun setAppAutoUpdate(value: Boolean) = update { it.copy(appAutoUpdate = value) }
-    fun setAppLastChecked(value: Long) = update { it.copy(appLastChecked = value) }
+    fun setAppLastChecked(value: Long, versionCode: Int) = update {
+        it.copy(appLastChecked = value, appCheckedVersion = versionCode)
+    }
     fun snoozeAppVersion(versionCode: Int, until: Long) = update {
         it.copy(appSnoozeVersion = versionCode, appSnoozeUntil = until)
     }
@@ -166,6 +170,7 @@ class SettingsStore(context: Context) {
         private const val KEY_CONTENT_CHECKED = "contentLastChecked"
         private const val KEY_APP_AUTO = "appAutoUpdate"
         private const val KEY_APP_CHECKED = "appLastChecked"
+        private const val KEY_APP_CHECKED_VERSION = "appCheckedVersion"
         private const val KEY_APP_SNOOZE_VERSION = "appSnoozeVersion"
         private const val KEY_APP_SNOOZE_UNTIL = "appSnoozeUntil"
         private const val KEY_ACTIVE_FEED_START = "activeFeedStart"

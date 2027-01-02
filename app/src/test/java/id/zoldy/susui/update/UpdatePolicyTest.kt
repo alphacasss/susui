@@ -68,6 +68,36 @@ class UpdatePolicyTest {
         assertTrue(UpdatePolicy.shouldRetryAfterFailure(now + 5_000L, now))
     }
 
+    @Test fun newAppVersionChecksImmediatelyRegardlessOfOldTimestamp() {
+        val now = 10_000_000L
+        // Same version: normal 15-minute cadence applies.
+        assertFalse(UpdatePolicy.shouldAutoCheckForVersion(true, 10600, 10600, now - 1_000L, now))
+        assertTrue(UpdatePolicy.shouldAutoCheckForVersion(true, 10600, 10600, now - UpdatePolicy.AUTO_CHECK_MS, now))
+        // Fresh install (never checked) and freshly installed update (timestamp from the old version).
+        assertTrue(UpdatePolicy.shouldAutoCheckForVersion(true, 0, 10800, 0L, now))
+        assertTrue(UpdatePolicy.shouldAutoCheckForVersion(true, 10600, 10800, now - 1_000L, now))
+        assertTrue(UpdatePolicy.shouldAutoCheckForVersion(true, 10700, 10800, now + 60_000L, now))
+        // Disabled stays disabled, even after an app update.
+        assertFalse(UpdatePolicy.shouldAutoCheckForVersion(false, 10600, 10800, 0L, now))
+    }
+
+    @Test fun foregroundTickerAndFailureRetryAreShort() {
+        assertEquals(60L * 1000L, UpdatePolicy.FOREGROUND_TICK_MS)
+        assertEquals(5L * 60L * 1000L, UpdatePolicy.RETRY_MS)
+        assertTrue(UpdatePolicy.FOREGROUND_TICK_MS <= UpdatePolicy.RETRY_MS)
+        assertTrue(UpdatePolicy.RETRY_MS < UpdatePolicy.AUTO_CHECK_MS)
+    }
+
+    @Test fun knownReleaseIsOfferedAgainUnlessSnoozed() {
+        assertTrue(UpdatePolicy.shouldReoffer(10700, 10600, snoozed = false, visible = false, busy = false))
+        assertFalse(UpdatePolicy.shouldReoffer(10700, 10600, snoozed = true, visible = false, busy = false))
+        assertFalse(UpdatePolicy.shouldReoffer(10700, 10600, snoozed = false, visible = true, busy = false))
+        assertFalse(UpdatePolicy.shouldReoffer(10700, 10600, snoozed = false, visible = false, busy = true))
+        assertFalse(UpdatePolicy.shouldReoffer(null, 10600, snoozed = false, visible = false, busy = false))
+        assertFalse(UpdatePolicy.shouldReoffer(10600, 10600, snoozed = false, visible = false, busy = false))
+        assertFalse(UpdatePolicy.shouldReoffer(10500, 10600, snoozed = false, visible = false, busy = false))
+    }
+
     @Test fun offerRequiresNewerAndNotSnoozed() {
         assertTrue(UpdatePolicy.shouldOffer(10100, 10000, false))
         assertFalse(UpdatePolicy.shouldOffer(10100, 10000, true))

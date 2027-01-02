@@ -54,7 +54,29 @@ class AppUpdateManager(
         val s = settings.state.value
         if (!s.appAutoUpdate) return
         val now = clock()
-        if (!UpdatePolicy.shouldAutoCheck(true, s.appLastChecked, now, force = false)) return
+        val snapshot = _state.value
+        // A known release is offered again on the next foreground/tick when its dialog was closed
+        // without "Nanti" (or once the 24-hour snooze has expired), even before the next check.
+        val known = snapshot.available
+        val snoozed = known != null && settings.isAppVersionSnoozed(known.versionCode, now)
+        if (UpdatePolicy.shouldReoffer(
+                availableCode = known?.versionCode,
+                currentCode = currentVersionCode,
+                snoozed = snoozed,
+                visible = snapshot.dialogVisible,
+                busy = snapshot.checking || snapshot.downloading
+            )
+        ) {
+            _state.update { it.copy(dialogVisible = true) }
+        }
+        val due = UpdatePolicy.shouldAutoCheckForVersion(
+            autoEnabled = true,
+            checkedVersion = s.appCheckedVersion,
+            currentVersion = currentVersionCode,
+            lastChecked = s.appLastChecked,
+            now = now
+        )
+        if (!due) return
         if (!UpdatePolicy.shouldRetryAfterFailure(lastFailureAt, now)) return
         launchCheck(showErrors = false)
     }
@@ -96,7 +118,7 @@ class AppUpdateManager(
             }
             lastFailureAt = 0L
             val now = clock()
-            settings.setAppLastChecked(now)
+            settings.setAppLastChecked(now, currentVersionCode)
             if (Version.isNewer(release.versionCode, currentVersionCode)) {
                 val snoozed = settings.isAppVersionSnoozed(release.versionCode, now)
                 _state.update {

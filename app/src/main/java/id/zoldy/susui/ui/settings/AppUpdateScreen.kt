@@ -114,7 +114,7 @@ fun AppUpdateScreen(
         SettingGroup(title = "Pemeriksaan") {
             SettingRow(
                 title = "Periksa otomatis",
-                subtitle = "Otomatis saat aplikasi dibuka (maks. tiap 15 menit)",
+                subtitle = "Otomatis saat aplikasi terbuka dan tiap kali dibuka lagi (maks. tiap 15 menit)",
                 icon = AppIcons.Refresh,
                 trailing = {
                     SusuiSwitch(

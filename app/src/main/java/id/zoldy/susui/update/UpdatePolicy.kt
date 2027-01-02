@@ -9,7 +9,9 @@ object UpdatePolicy {
     /** Opening the update screen re-checks when the last result is older than this. */
     const val SCREEN_REFRESH_MS = 30L * 1000L
     const val SNOOZE_MS = 24L * 60L * 60L * 1000L
-    const val RETRY_MS = 15L * 60L * 1000L
+    /** How often the foreground ticker re-evaluates due checks while the app stays open. */
+    const val FOREGROUND_TICK_MS = 60L * 1000L
+    const val RETRY_MS = 5L * 60L * 1000L
     const val DOWNLOAD = "Unduh & pasang"
     const val SNOOZE = "Nanti"
     const val BROWSER = "Buka di GitHub"
@@ -40,6 +42,35 @@ object UpdatePolicy {
         if (lastChecked <= 0L || now < lastChecked) return true
         return now - lastChecked >= SCREEN_REFRESH_MS
     }
+
+    /**
+     * Auto check that also fires once right after the app is installed or updated: the timestamp
+     * left behind by the previous app version must not suppress the first check of a new version.
+     */
+    fun shouldAutoCheckForVersion(
+        autoEnabled: Boolean,
+        checkedVersion: Int,
+        currentVersion: Int,
+        lastChecked: Long,
+        now: Long
+    ): Boolean {
+        if (!autoEnabled) return false
+        if (checkedVersion != currentVersion) return true
+        return shouldAutoCheck(true, lastChecked, now, force = false)
+    }
+
+    /**
+     * Brings back the update dialog for a release we already know about (for example after the
+     * dialog was closed without choosing "Nanti", or after the 24-hour snooze ran out) without
+     * waiting for the next network check.
+     */
+    fun shouldReoffer(
+        availableCode: Int?,
+        currentCode: Int,
+        snoozed: Boolean,
+        visible: Boolean,
+        busy: Boolean
+    ): Boolean = !visible && !busy && !snoozed && availableCode != null && Version.isNewer(availableCode, currentCode)
 
     /**
      * A failed check does not count as the daily check; the next foreground retries, but not

@@ -47,6 +47,8 @@ data class AppSettings(
     val contentLastChecked: Long = 0L,
     val appAutoUpdate: Boolean = true,
     val appLastChecked: Long = 0L,
+    /** Version code that performed [appLastChecked]; a newly installed version checks immediately. */
+    val appCheckedVersion: Int = 0,
     val appSnoozeVersion: Int = 0,
     val appSnoozeUntil: Long = 0L,
     val activeFeedStart: Long? = null,

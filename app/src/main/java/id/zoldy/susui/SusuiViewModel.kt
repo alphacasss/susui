@@ -289,6 +289,9 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
 
     fun refreshAppUpdate() = container.appUpdateManager.refreshIfStale()
 
+    /** Cheap due-check called by the foreground ticker; hits the network only when due. */
+    fun autoCheckAppUpdate() = container.appUpdateManager.autoCheckIfDue()
+
     fun downloadAppUpdate() = container.appUpdateManager.download()
 
     fun snoozeAppUpdate() = container.appUpdateManager.snooze()
