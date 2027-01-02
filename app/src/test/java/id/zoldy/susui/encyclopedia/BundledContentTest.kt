@@ -109,25 +109,36 @@ class BundledContentTest {
         assertEquals("tidur-aman-abc", content.featuredFor(EncyclopediaDomain.NEWBORN)?.id)
     }
 
-    @Test fun contentPackMatchesAssetAndManifest() {
-        val assetBytes = File("src/main/assets/content/encyclopedia_v1.json").readBytes()
+    @Test fun contentPackMatchesManifestAndIsNewerThanBundled() {
+        val asset = EncyclopediaParser.parse(readAsset())
         val packFile = File("../content-pack/encyclopedia.json")
         assertTrue("content-pack/encyclopedia.json harus ada", packFile.isFile)
-        assertTrue("pack harus identik dengan aset", assetBytes.contentEquals(packFile.readBytes()))
 
         val manifestFile = File("../content-pack/manifest.json")
         assertTrue("content-pack/manifest.json harus ada", manifestFile.isFile)
         val manifest = ContentManifestParser.parse(manifestFile.readText(Charsets.UTF_8))
         assertNotNull(manifest)
         manifest!!
-        assertEquals(1, manifest.version)
-        assertEquals("2027-01-01", manifest.updated)
+        assertEquals(2, manifest.version)
+        assertEquals("2027-01-02", manifest.updated)
         assertEquals("encyclopedia.json", manifest.file)
         val digest = MessageDigest.getInstance("SHA-256").digest(packFile.readBytes())
             .joinToString("") { "%02x".format(it) }
         assertEquals(digest, manifest.sha256)
         val pack = EncyclopediaParser.parse(packFile.readText(Charsets.UTF_8))
         assertEquals(manifest.version, pack.version)
+        assertEquals(manifest.updated, pack.updated)
+        assertTrue("pack harus lebih baru dari konten bawaan", pack.version > asset.version)
+        assertEquals(17, pack.articles.size)
+
+        val baru = pack.byId("makanan-dan-minuman-bunda-menyusui")
+        assertNotNull("artikel baru v2 harus ada", baru)
+        baru!!
+        assertEquals(EncyclopediaDomain.BREASTFEEDING, baru.domain)
+        assertTrue("artikel baru minimal 3 bagian", baru.sections.size >= 3)
+        assertTrue("artikel baru wajib punya warning", baru.sections.any { it is ArticleSection.Warning })
+        assertTrue("artikel baru minimal 2 sumber", baru.sources.size >= 2)
+        assertTrue("ilustrasi artikel baru dikenal", baru.illustration in allowedIllustrations)
     }
 
     @Test fun noUnreviewedClaimsOrPlaceholderText() {

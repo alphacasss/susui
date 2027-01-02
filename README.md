@@ -20,7 +20,7 @@ Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat meny
   - Alarm penuh dengan layar kunci (`USE_FULL_SCREEN_INTENT`) plus notifikasi aksi `Catat` dan tombol tunda.
   - Tes notifikasi alarm langsung dari tab Pengingat atau menu `Notifikasi & alarm` di Pengaturan (bunyi, getar, dan tampilan sesuai pengaturan).
   - Dijadwalkan ulang setelah reboot, pembaruan aplikasi, perubahan waktu/zona waktu, dan saat izin berubah.
-- **Ensiklopedia** — 16 panduan (8 Menyusui, 8 Newborn) yang bisa dicari, dengan ilustrasi 2D gaya storybook hangat, langkah bergambar, kartu perbandingan perlekatan, daftar periksa, dan rujukan sumber (AAP, WHO/UNICEF, Kemenkes RI, CDC, ACOG, Cochrane/ABM, WHO IMCI). Panduan pilihan: `cara-menyusui-yang-benar` dan `tidur-aman-abc`. Panduan `tanda-bahaya-newborn` menampilkan kartu darurat `Telepon 119`.
+- **Ensiklopedia** — 16 panduan bawaan (8 Menyusui, 8 Newborn) + 1 panduan baru `Makanan & minuman untuk Bunda menyusui` lewat pembaruan konten v2 (total 17) yang bisa dicari, dengan ilustrasi 2D gaya storybook hangat, langkah bergambar, kartu perbandingan perlekatan, daftar periksa, dan rujukan sumber (AAP, WHO/UNICEF, Kemenkes RI, CDC, ACOG, Cochrane/ABM, WHO IMCI). Panduan pilihan: `cara-menyusui-yang-benar` dan `tidur-aman-abc`. Panduan `tanda-bahaya-newborn` menampilkan kartu darurat `Telepon 119`.
 - **Pengaturan** — tema (Sistem/Terang/Gelap), ukuran teks (Normal/Besar/Sangat besar), pembaruan konten otomatis (harian, bisa dibatasi Wi-Fi), pembaruan aplikasi lewat GitHub Releases, menu **Notifikasi & alarm** (izin notifikasi & alarm, pengaturan kanal `Notifikasi alarm` di sistem, `Tes notifikasi alarm`, pintasan pengaturan baterai), ekspor catatan ke CSV untuk bidan/dokter (UTF-8 dengan BOM, kolom Tanggal, Waktu mulai, Sisi, Durasi (menit), Waktu selesai), cadangkan/pulihkan file JSON lokal, hapus semua catatan, tentang/sumber/lisensi/privasi.
 
 ## Privasi
@@ -41,12 +41,13 @@ Pendamping menyusui & perawatan bayi baru lahir untuk Android — pengingat meny
 - Pemeriksaan otomatis maksimal sekali per 24 jam saat aplikasi dibuka (bila `Pembaruan konten otomatis` aktif dan syarat Wi-Fi terpenuhi), atau manual lewat `Pengaturan → Perbarui konten sekarang`.
 - Unduhan diverifikasi SHA-256, ditulis atomik, dan divalidasi sebelum dipakai. Bila gagal, konten lama tetap dipakai. Versi yang berhasil dipasang disimpan di penyimpanan aplikasi dan menang atas aset bawaan.
 - Aplikasi hanya membaca `manifest.json` dan file yang ditunjuk field `file` di dalamnya.
-- Folder `content-pack/` di repo ini siap diunggah ke cabang `main`. Setiap kali konten berubah: naikkan `version` artikel dan manifest, perbarui `updated`, lalu hitung ulang `sha256`:
+- Folder `content-pack/` di repo ini adalah kanal pembaruan konten di cabang `main`. Saat ini live: **v2, 17 artikel, 2027-01-02** (`sha256` `04f59030…0088`). Aset bawaan APK masih v1 (16 artikel); aplikasi yang terpasang akan mengambil v2 saat memeriksa pembaruan konten. Setiap kali konten berubah: naikkan `version` dan `updated` di `encyclopedia.json` + `manifest.json`, hitung ulang `sha256`, commit, dan push ke `main`. Salin ke aset bawaan hanya saat rilis APK berikutnya:
 
 ```powershell
 # dari folder susui
 $h = (Get-FileHash content-pack\encyclopedia.json -Algorithm SHA256).Hash.ToLower()
-# perbarui "sha256" di content-pack\manifest.json, lalu salin ke aset bawaan:
+# perbarui "version", "updated", "sha256" di content-pack\manifest.json
+# untuk rilis APK berikutnya, salin ke aset bawaan:
 Copy-Item content-pack\encyclopedia.json app\src\main\assets\content\encyclopedia_v1.json -Force
 ```
 
@@ -94,7 +95,7 @@ app/src/main/java/id/zoldy/susui/
   encyclopedia/ EncyclopediaModels, EncyclopediaParser, EncyclopediaRepository, EncyclopediaSearch, ContentUpdateManager
   update/       Version, ReleaseParser, UpdatePolicy, AppUpdateChecker, AppUpdateManager, ApkDownload, ApkInstaller
   ui/           SusuiRoot, theme, components, home, record, history, reminder, alarm, encyclopedia, settings
-app/src/main/assets/content/encyclopedia_v1.json    konten bawaan (16 artikel)
+app/src/main/assets/content/encyclopedia_v1.json    konten bawaan (16 artikel, v1)
 app/src/main/assets/licenses/OFL-PlusJakartaSans.txt
 app/src/main/res/drawable-nodpi/                    10 ilustrasi JPG (960×600 / 1056×512; latch 480×328), tepi menyatu dengan latar krem
 content-pack/                                       manifest.json + encyclopedia.json untuk kanal pembaruan konten
@@ -119,13 +120,13 @@ docs/superpowers/                                   spesifikasi & rencana implem
 7. Ensiklopedia: cari kata (mis. `perlekatan`, `tidur aman`), buka artikel, ganti segmen Menyusui/Newborn, filter kategori, buka `tanda-bahaya-newborn`, tekan `Telepon 119` (harus membuka dialer), buka `Lihat rujukan` dan tautan sumber, bagikan panduan.
 8. Pengaturan: ganti tema dan ukuran teks, pastikan seluruh layar mengikuti. Matikan ketuk `Izin notifikasi & alarm` untuk melihat kartu peringatan izin. Di menu `Notifikasi & alarm`, buka `Notifikasi alarm` (harus membuka halaman kanal alarm di pengaturan sistem) dan tekan `Kirim` pada `Tes notifikasi alarm` (notifikasi contoh harus muncul dengan bunyi/getar sesuai nada & getaran; juga tersedia di tab Pengingat).
 9. Ekspor CSV: di Pengaturan › Data tekan `Ekspor CSV`, simpan file, buka di aplikasi spreadsheet — header `Tanggal,Waktu mulai,Sisi,Durasi (menit),Waktu selesai`, baris urut dari yang terlama, catatan tanpa durasi punya kolom durasi & selesai kosong; bila belum ada catatan, baris `Ekspor CSV` nonaktif. Cadangkan ke file, hapus semua catatan, pulihkan dari file, pastikan jumlah catatan kembali. Coba file JSON rusak: harus muncul `File cadangan tidak dikenali` tanpa menghapus data.
-10. Pembaruan konten: tekan `Perbarui konten sekarang` (butuh jaringan). Bila server belum tersedia, harus muncul pesan gagal dan konten lama tetap tampil. Untuk menguji pembaruan berhasil, unggah `content-pack/` ke repo lalu naikkan `version`.
+10. Pembaruan konten: tekan `Perbarui konten sekarang` (butuh jaringan). Dengan pack live v2, harus muncul `Konten diperbarui ke v2` dan artikel `Makanan & minuman untuk Bunda menyusui` muncul di domain Menyusui; status berubah jadi `Konten v2 · 2 Jan 2027 · diperbarui`. Tekan lagi: `Konten sudah versi terbaru`. Bila server tidak tersedia, harus muncul pesan gagal dan konten lama tetap tampil.
 11. Pembaruan aplikasi: tekan `Periksa sekarang`. Bila rilis belum ada, harus muncul pesan bahwa versi terbaru sudah dipakai atau gagal terhubung. Setelah rilis GitHub tersedia, uji `Unduh & pasang` (URL `browser_download_url`), dialog izin pemasangan, dan `Buka di GitHub`. Uji juga auto-cek: pasang versi lebih lama, buka aplikasi dalam keadaan offline (tidak boleh menandai cek harian selesai), lalu buka lagi setelah online — dialog `Versi baru tersedia` harus muncul tanpa menunggu 24 jam.
 12. Matikan jaringan: semua fitur lokal dan konten harus tetap berjalan.
 
 ## Catatan untuk peninjau
 
-- **Konten medis**: 16 artikel ditulis dengan bahasa sederhana berdasarkan pedoman publik yang dirujuk di tiap artikel dan halaman Tentang. Konten **belum ditinjau bidan/dokter** dan tidak diklaim demikian di aplikasi. Lakukan tinjauan klinis sebelum rilis publik.
+- **Konten medis**: 17 artikel (16 bawaan + 1 lewat pembaruan konten v2) ditulis dengan bahasa sederhana berdasarkan pedoman publik yang dirujuk di tiap artikel dan halaman Tentang. Konten **belum ditinjau bidan/dokter** dan tidak diklaim demikian di aplikasi. Lakukan tinjauan klinis sebelum rilis publik.
 - **Ilustrasi**: 10 ilustrasi 2D gaya storybook hangat (v1.0.1) dibuat dengan bantuan Gemini (Nano Banana) mengikuti referensi gaya pengguna; berkas JPG ada di `res/drawable-nodpi/`, sumber resolusi penuh di `design/illustrations/ai/` (tidak di-commit). SVG lama di `design/illustrations/` tidak lagi dipakai aplikasi. Bukan foto dan bukan gambar berlisensi pihak ketiga.
 - **Lisensi**: Plus Jakarta Sans (SIL OFL 1.1, berkas lisensi dibundel di aset); pustaka AndroidX/Kotlin/Material Icons (Apache 2.0); ikon vektor khusus di `ui/components/AppIcons.kt`.
 - **Keystore & token**: `keystore/susui.jks` dan `local.properties` tidak di-commit (lihat `.gitignore`). Jangan menaruh token GitHub atau kata sandi di file yang dilacak git.
