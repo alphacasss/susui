@@ -46,4 +46,29 @@ object FeedingTimer {
         Side.RIGHT -> Side.LEFT
         Side.BOTH -> Side.BOTH
     }
+
+    /**
+     * Minutes spent on each side for a finished timer session. Everything before the first switch
+     * counts for [firstSide]; the rest counts for the other side (later switches do not re-split).
+     * Returns null when the split is unknown because the timer was started directly on BOTH.
+     * left + right always equals [durationMinutes].
+     */
+    fun sideSplit(startAt: Long, endAt: Long, firstSide: Side, switchAt: Long?): SideSplit? {
+        if (firstSide == Side.BOTH) return null
+        val total = durationMinutes(startAt, endAt)
+        if (switchAt == null || switchAt <= startAt) {
+            return if (firstSide == Side.LEFT) SideSplit(total, 0) else SideSplit(0, total)
+        }
+        val firstSeconds = ((switchAt.coerceAtMost(endAt) - startAt) / 1000L).coerceAtLeast(0L)
+        val firstMinutes = ((firstSeconds + 30L) / 60L).toInt().coerceIn(0, total)
+        val secondMinutes = total - firstMinutes
+        return if (firstSide == Side.LEFT) {
+            SideSplit(firstMinutes, secondMinutes)
+        } else {
+            SideSplit(secondMinutes, firstMinutes)
+        }
+    }
 }
+
+/** Minutes per side for a timed feeding session. */
+data class SideSplit(val leftMinutes: Int, val rightMinutes: Int)

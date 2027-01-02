@@ -43,12 +43,19 @@ object TimerActions {
         val snapshot = container.settings.state.value
         val start = snapshot.activeFeedStart ?: return
         val side = FeedingTimer.finalSide(snapshot.activeFeedSide ?: Side.LEFT, snapshot.activeFeedBoth)
-        val minutes = FeedingTimer.durationMinutes(start, System.currentTimeMillis())
+        val end = System.currentTimeMillis()
+        val minutes = FeedingTimer.durationMinutes(start, end)
+        val split = snapshot.activeFeedFirstSide?.let {
+            FeedingTimer.sideSplit(start, end, it, snapshot.activeFeedSwitchAt)
+        }
         container.settings.clearFeeding()
         container.notificationHelper.cancelTimer()
         runCatching {
             container.feedingRepository.add(
-                FeedingRecord(startTime = start, side = side, durationMinutes = minutes)
+                FeedingRecord(
+                    startTime = start, side = side, durationMinutes = minutes,
+                    leftMinutes = split?.leftMinutes, rightMinutes = split?.rightMinutes
+                )
             )
             container.coordinator.refreshNow()
         }

@@ -21,8 +21,8 @@ class FeedingCsvTest {
         val csv = FeedingCsv.encode(listOf(later, earlier), zone)
         assertEquals(
             FeedingCsv.HEADER + "\r\n" +
-                "2027-01-01,06:30,Sisi kiri,20,06:50\r\n" +
-                "2027-01-01,10:05,Sisi kanan,15,10:20\r\n",
+                "2027-01-01,06:30,Sisi kiri,20,06:50,,,\r\n" +
+                "2027-01-01,10:05,Sisi kanan,15,10:20,,,\r\n",
             csv
         )
     }
@@ -33,8 +33,8 @@ class FeedingCsvTest {
         val csv = FeedingCsv.encode(listOf(noDuration, late), zone)
         assertEquals(
             FeedingCsv.HEADER + "\r\n" +
-                "2027-01-01,23:50,Sisi kiri,25,00:15\r\n" +
-                "2027-01-02,00:15,Kedua sisi,,\r\n",
+                "2027-01-01,23:50,Sisi kiri,25,00:15,,,\r\n" +
+                "2027-01-02,00:15,Kedua sisi,,,,,\r\n",
             csv
         )
     }
@@ -45,6 +45,27 @@ class FeedingCsvTest {
         assertEquals("\"say \"\"hai\"\"\"", FeedingCsv.escape("say \"hai\""))
         assertEquals("\"line1\nline2\"", FeedingCsv.escape("line1\nline2"))
         assertEquals("\"line1\rline2\"", FeedingCsv.escape("line1\rline2"))
+    }
+
+    @Test fun rowsIncludePerSideMinutesAndEscapedMemo() {
+        val record = FeedingRecord(
+            id = 7L, startTime = at(2027, 1, 1, 8, 0), side = Side.BOTH, durationMinutes = 20,
+            leftMinutes = 8, rightMinutes = 12, note = "nyeri, \"laki\" di kiri"
+        )
+        val csv = FeedingCsv.encode(listOf(record), zone)
+        assertEquals(
+            FeedingCsv.HEADER + "\r\n" +
+                "2027-01-01,08:00,Kedua sisi,20,08:20,8,12,\"nyeri, \"\"laki\"\" di kiri\"\r\n",
+            csv
+        )
+    }
+
+    @Test fun rowsWithoutSplitOrMemoLeaveNewCellsEmpty() {
+        val record = FeedingRecord(id = 8L, startTime = at(2027, 1, 1, 8, 0), side = Side.LEFT, durationMinutes = 15)
+        assertEquals(
+            FeedingCsv.HEADER + "\r\n" + "2027-01-01,08:00,Sisi kiri,15,08:15,,,\r\n",
+            FeedingCsv.encode(listOf(record), zone)
+        )
     }
 
     @Test fun bomIsUtf8ByteOrderMarkAndSuggestedNameHasNoColon() {

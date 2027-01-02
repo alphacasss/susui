@@ -92,6 +92,7 @@ fun RecordSheet(
     var pickedTime by remember { mutableStateOf(record?.startTime) }
     var showTimePicker by remember { mutableStateOf(false) }
     var durationText by remember { mutableStateOf(record?.durationMinutes?.toString() ?: "") }
+    var noteText by remember { mutableStateOf(record?.note ?: "") }
     var useOther by remember {
         mutableStateOf(record?.durationMinutes?.let { it !in DURATION_PRESETS } ?: false)
     }
@@ -233,6 +234,32 @@ fun RecordSheet(
                 )
             }
 
+            Spacer(Modifier.height(16.dp))
+            FieldLabel("Memo (opsional)")
+            Spacer(Modifier.height(6.dp))
+            OutlinedTextField(
+                value = noteText,
+                onValueChange = { noteText = it.take(200) },
+                modifier = Modifier.fillMaxWidth(),
+                placeholder = { Text("Contoh: payudara kiri nyeri, menyusu sambil mengantuk", color = colors.muted) },
+                shape = RoundedCornerShape(14.dp),
+                minLines = 2,
+                maxLines = 4,
+                supportingText = { Text("${noteText.length}/200", style = MaterialTheme.typography.bodySmall) },
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = colors.primary,
+                    unfocusedBorderColor = colors.outline,
+                    errorBorderColor = colors.danger,
+                    cursorColor = colors.primary,
+                    focusedTextColor = colors.ink,
+                    unfocusedTextColor = colors.ink,
+                    focusedLabelColor = colors.primary,
+                    unfocusedLabelColor = colors.muted,
+                    focusedSupportingTextColor = colors.muted,
+                    unfocusedSupportingTextColor = colors.muted
+                )
+            )
+
             Spacer(Modifier.height(14.dp))
             Text(
                 text = "Pengingat berikutnya diatur ${ReminderPolicy.intervalLabel(settings.intervalMinutes)} dari waktu mulai menyusui.",
@@ -255,7 +282,7 @@ fun RecordSheet(
                     } else {
                         durationText.toIntOrNull()?.takeIf { it in DURATION_PRESETS }
                     }
-                    vm.saveRecord(record?.id, side, start, duration)
+                    vm.saveRecord(record?.id, side, start, duration, note = noteText)
                     onSaved()
                 },
                 enabled = saveEnabled,

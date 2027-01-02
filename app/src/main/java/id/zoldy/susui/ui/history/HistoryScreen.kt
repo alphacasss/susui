@@ -143,6 +143,9 @@ private fun WeekRecapCard(recap: WeekRecap, today: LocalDate) {
     val description = buildString {
         append("Rekap 7 hari: ${recap.totalCount} sesi, ${recap.totalMinutes} menit, ")
         append("rata-rata ${recap.averageMinutesPerDay} menit per hari, ${recap.activeDays} hari aktif. ")
+        if (recap.leftMinutes + recap.rightMinutes > 0) {
+            append("Kiri ${recap.leftMinutes} menit, kanan ${recap.rightMinutes} menit. ")
+        }
         append(recap.days.joinToString(", ") { "${it.label} ${it.totalMinutes} menit" })
     }
     SusuiCard(contentPadding = PaddingValues(16.dp)) {
@@ -159,6 +162,14 @@ private fun WeekRecapCard(recap: WeekRecap, today: LocalDate) {
                     color = colors.muted,
                     modifier = Modifier.padding(top = 2.dp)
                 )
+                if (recap.leftMinutes + recap.rightMinutes > 0) {
+                    Text(
+                        text = "Kiri ${recap.leftMinutes} mnt · Kanan ${recap.rightMinutes} mnt",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.muted,
+                        modifier = Modifier.padding(top = 1.dp)
+                    )
+                }
             }
             Pill(
                 text = "${recap.activeDays}/7 hari",

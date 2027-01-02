@@ -24,7 +24,10 @@ data class WeekRecap(
     val totalMinutes: Int,
     val activeDays: Int,
     val averageMinutesPerDay: Int,
-    val maxMinutes: Int
+    val maxMinutes: Int,
+    /** Sum of per-side minutes over records that have a timer side split. */
+    val leftMinutes: Int = 0,
+    val rightMinutes: Int = 0
 )
 
 data class DayGroup(
@@ -92,13 +95,16 @@ object FeedingMath {
             )
         }
         val totalMinutes = dayRecaps.sumOf { it.totalMinutes }
+        val inWindow = dayRecaps.flatMap { byDay[it.day].orEmpty() }
         return WeekRecap(
             days = dayRecaps,
             totalCount = dayRecaps.sumOf { it.count },
             totalMinutes = totalMinutes,
             activeDays = dayRecaps.count { it.count > 0 },
             averageMinutesPerDay = (totalMinutes.toDouble() / span).roundToInt(),
-            maxMinutes = dayRecaps.maxOfOrNull { it.totalMinutes } ?: 0
+            maxMinutes = dayRecaps.maxOfOrNull { it.totalMinutes } ?: 0,
+            leftMinutes = inWindow.sumOf { it.leftMinutes ?: 0 },
+            rightMinutes = inWindow.sumOf { it.rightMinutes ?: 0 }
         )
     }
 

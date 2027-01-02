@@ -7,7 +7,7 @@ import java.util.Locale
 
 /** Exports feeding records as CSV for a midwife or doctor. Pure JVM so it is unit-testable. */
 object FeedingCsv {
-    const val HEADER = "Tanggal,Waktu mulai,Sisi,Durasi (menit),Waktu selesai"
+    const val HEADER = "Tanggal,Waktu mulai,Sisi,Durasi (menit),Waktu selesai,Menit kiri,Menit kanan,Memo"
     const val BOM = "\uFEFF"
 
     private val DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd", Locale.ROOT)
@@ -34,7 +34,10 @@ object FeedingCsv {
                 .append(TIME.format(start)).append(',')
                 .append(escape(record.side.label)).append(',')
                 .append(duration?.toString().orEmpty()).append(',')
-                .append(end).append("\r\n")
+                .append(end).append(',')
+                .append(record.leftMinutes?.toString().orEmpty()).append(',')
+                .append(record.rightMinutes?.toString().orEmpty()).append(',')
+                .append(escape(record.note.orEmpty())).append("\r\n")
         }
         return builder.toString()
     }

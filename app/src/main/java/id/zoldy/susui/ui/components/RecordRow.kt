@@ -21,6 +21,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.zoldy.susui.data.FeedingRecord
@@ -88,6 +89,26 @@ fun RecordRow(
                 color = colors.muted,
                 modifier = Modifier.padding(top = 1.dp)
             )
+            val left = record.leftMinutes
+            val right = record.rightMinutes
+            if (left != null && right != null && (left > 0 || right > 0)) {
+                Text(
+                    text = "Kiri $left mnt · Kanan $right mnt",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.muted,
+                    modifier = Modifier.padding(top = 1.dp)
+                )
+            }
+            record.note?.takeIf { it.isNotBlank() }?.let { note ->
+                Text(
+                    text = note,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.muted,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
         }
         if (onDelete != null) {
             IconButton(onClick = onDelete, modifier = Modifier.size(44.dp)) {

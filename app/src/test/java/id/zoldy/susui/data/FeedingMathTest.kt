@@ -119,4 +119,14 @@ class FeedingMathTest {
         assertTrue(today.all { Instant.ofEpochMilli(it.startTime).atZone(zone).toLocalDate() == LocalDate.of(2027, 1, 20) })
         assertEquals(listOf(93L), today.map { it.id })
     }
+
+    @Test fun weekRecap_sumsPerSideMinutesInsideWindowOnly() {
+        val now = at(20, 12)
+        val inWindow = FeedingRecord(id = 94, startTime = at(20, 9), side = Side.BOTH, durationMinutes = 20, leftMinutes = 8, rightMinutes = 12)
+        val noSplit = FeedingRecord(id = 95, startTime = at(19, 9), side = Side.LEFT, durationMinutes = 10)
+        val outside = FeedingRecord(id = 96, startTime = at(1, 9), side = Side.BOTH, durationMinutes = 30, leftMinutes = 30, rightMinutes = 0)
+        val recap = FeedingMath.weekRecap(listOf(inWindow, noSplit, outside), now, zone)
+        assertEquals(8, recap.leftMinutes)
+        assertEquals(12, recap.rightMinutes)
+    }
 }

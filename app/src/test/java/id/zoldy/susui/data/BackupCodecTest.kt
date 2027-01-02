@@ -71,6 +71,39 @@ class BackupCodecTest {
         }
     }
 
+    @Test fun roundTrip_preservesNoteAndPerSideMinutes() {
+        val withExtra = listOf(
+            FeedingRecord(
+                id = 11, startTime = 1_767_225_600_000, side = Side.BOTH, durationMinutes = 20,
+                leftMinutes = 8, rightMinutes = 12, note = "memo, dengan koma", createdAt = 7
+            )
+        )
+        val decoded = BackupCodec.decode(BackupCodec.encode(withExtra, 1_767_225_600_000))
+        assertEquals(
+            listOf(BackupCodec.BackupRecord(1_767_225_600_000, Side.BOTH, 20, leftMinutes = 8, rightMinutes = 12, note = "memo, dengan koma")),
+            decoded
+        )
+    }
+
+    @Test fun oldBackupWithoutNewFields_decodesAsNull() {
+        val decoded = BackupCodec.decode(
+            """{"app":"susui","format":1,"records":[{"startTime":1000,"side":"BOTH","durationMinutes":20}]}"""
+        )
+        assertNull(decoded[0].leftMinutes)
+        assertNull(decoded[0].rightMinutes)
+        assertNull(decoded[0].note)
+    }
+
+    @Test fun rejectsOutOfRangePerSideMinutes() {
+        fun doc(record: String) = """{"app":"susui","format":1,"records":[$record]}"""
+        assertThrows(BackupFormatException::class.java) {
+            BackupCodec.decode(doc("""{"startTime":1000,"side":"BOTH","durationMinutes":20,"leftMinutes":241}"""))
+        }
+        assertThrows(BackupFormatException::class.java) {
+            BackupCodec.decode(doc("""{"startTime":1000,"side":"BOTH","durationMinutes":20,"rightMinutes":-1}"""))
+        }
+    }
+
     @Test fun missingDuration_isAcceptedAsNull() {
         val decoded = BackupCodec.decode("""{"app":"susui","format":1,"records":[{"startTime":1000,"side":"LEFT"}]}""")
         assertEquals(1, decoded.size)

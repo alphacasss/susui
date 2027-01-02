@@ -54,5 +54,9 @@ data class AppSettings(
     val activeFeedStart: Long? = null,
     val activeFeedSide: Side? = null,
     val activeFeedBoth: Boolean = false,
+    /** First moment the running timer switched sides, used to split minutes into left/right. */
+    val activeFeedSwitchAt: Long? = null,
+    /** Side the running timer started on (null when it started on BOTH or no timer is running). */
+    val activeFeedFirstSide: Side? = null,
     val onboardingDone: Boolean = true
 )

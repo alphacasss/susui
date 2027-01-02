@@ -55,4 +55,30 @@ class FeedingTimerTest {
         assertEquals(Side.LEFT, FeedingTimer.otherSide(Side.RIGHT))
         assertEquals(Side.BOTH, FeedingTimer.otherSide(Side.BOTH))
     }
+
+    @Test fun sideSplitWithoutSwitchGivesAllMinutesToFirstSide() {
+        assertEquals(SideSplit(20, 0), FeedingTimer.sideSplit(0L, 20 * 60_000L, Side.LEFT, null))
+        assertEquals(SideSplit(0, 20), FeedingTimer.sideSplit(0L, 20 * 60_000L, Side.RIGHT, null))
+    }
+
+    @Test fun sideSplitAtSwitchCountsRemainderForOtherSide() {
+        assertEquals(SideSplit(8, 12), FeedingTimer.sideSplit(0L, 20 * 60_000L, Side.LEFT, 8 * 60_000L))
+        assertEquals(SideSplit(12, 8), FeedingTimer.sideSplit(0L, 20 * 60_000L, Side.RIGHT, 8 * 60_000L))
+    }
+
+    @Test fun sideSplitClampsSwitchOutsideSession() {
+        // Switch at/before the start: everything belongs to the first side.
+        assertEquals(SideSplit(20, 0), FeedingTimer.sideSplit(10_000L, 10_000L + 20 * 60_000L, Side.LEFT, 10_000L))
+        assertEquals(SideSplit(20, 0), FeedingTimer.sideSplit(10_000L, 10_000L + 20 * 60_000L, Side.LEFT, 5_000L))
+        // Switch after the end: clamped to the end, still everything on the first side.
+        assertEquals(SideSplit(0, 20), FeedingTimer.sideSplit(0L, 20 * 60_000L, Side.RIGHT, 30 * 60_000L))
+    }
+
+    @Test fun sideSplitAlwaysSumsToRoundedTotalAndBothStartIsUnknown() {
+        val split = FeedingTimer.sideSplit(0L, 7 * 60_000L + 23_000L, Side.LEFT, 3 * 60_000L + 10_000L)!!
+        assertEquals(7, split.leftMinutes + split.rightMinutes)
+        assertEquals(SideSplit(3, 4), split)
+        assertEquals(null, FeedingTimer.sideSplit(0L, 20 * 60_000L, Side.BOTH, null))
+        assertEquals(null, FeedingTimer.sideSplit(0L, 20 * 60_000L, Side.BOTH, 8 * 60_000L))
+    }
 }

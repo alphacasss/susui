@@ -67,14 +67,26 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
 
     // ---- Records ----
 
-    fun saveRecord(id: Long?, side: Side, startTime: Long, durationMinutes: Int?) {
+    fun saveRecord(
+        id: Long?,
+        side: Side,
+        startTime: Long,
+        durationMinutes: Int?,
+        note: String? = null,
+        timerSplit: id.zoldy.susui.data.SideSplit? = null
+    ) {
         viewModelScope.launch {
             val existing = if (id != null) records.value.firstOrNull { it.id == id } else null
+            // Editing the duration invalidates the old per-side split; keeping it would lie about the parts.
+            val keepSplit = existing != null && durationMinutes != null && existing.durationMinutes == durationMinutes
             val record = FeedingRecord(
                 id = id ?: 0L,
                 startTime = startTime,
                 side = side,
                 durationMinutes = durationMinutes,
+                leftMinutes = timerSplit?.leftMinutes ?: if (keepSplit) existing?.leftMinutes else null,
+                rightMinutes = timerSplit?.rightMinutes ?: if (keepSplit) existing?.rightMinutes else null,
+                note = note?.trim()?.take(200)?.takeIf { it.isNotEmpty() },
                 createdAt = existing?.createdAt ?: System.currentTimeMillis()
             )
             val saved = runCatching {
@@ -230,10 +242,14 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         val snapshot = container.settings.state.value
         val start = snapshot.activeFeedStart ?: return
         val side = FeedingTimer.finalSide(snapshot.activeFeedSide ?: Side.LEFT, snapshot.activeFeedBoth)
-        val minutes = FeedingTimer.durationMinutes(start, System.currentTimeMillis())
+        val end = System.currentTimeMillis()
+        val minutes = FeedingTimer.durationMinutes(start, end)
+        val split = snapshot.activeFeedFirstSide?.let {
+            FeedingTimer.sideSplit(start, end, it, snapshot.activeFeedSwitchAt)
+        }
         container.settings.clearFeeding()
         container.notificationHelper.cancelTimer()
-        saveRecord(id = null, side = side, startTime = start, durationMinutes = minutes)
+        saveRecord(id = null, side = side, startTime = start, durationMinutes = minutes, timerSplit = split)
     }
 
     fun cancelFeeding() {
@@ -384,7 +400,13 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
                     val text = stream.use { it.readBytes().toString(Charsets.UTF_8) }
                     val decoded = BackupCodec.decode(text)
                     val now = System.currentTimeMillis()
-                    val restored = decoded.map { FeedingRecord(startTime = it.startTime, side = it.side, durationMinutes = it.durationMinutes, createdAt = now) }
+                    val restored = decoded.map {
+                        FeedingRecord(
+                            startTime = it.startTime, side = it.side, durationMinutes = it.durationMinutes,
+                            leftMinutes = it.leftMinutes, rightMinutes = it.rightMinutes, note = it.note,
+                            createdAt = now
+                        )
+                    }
                     container.feedingRepository.replaceAll(restored)
                     restored.size
                 }

@@ -50,6 +50,8 @@ class SettingsStore(context: Context) {
         activeFeedStart = prefs.getLong(KEY_ACTIVE_FEED_START, -1L).takeIf { it > 0L },
         activeFeedSide = Side.fromKey(prefs.getString(KEY_ACTIVE_FEED_SIDE, null)),
         activeFeedBoth = prefs.getBoolean(KEY_ACTIVE_FEED_BOTH, false),
+        activeFeedSwitchAt = prefs.getLong(KEY_ACTIVE_FEED_SWITCH_AT, -1L).takeIf { it > 0L },
+        activeFeedFirstSide = Side.fromKey(prefs.getString(KEY_ACTIVE_FEED_FIRST_SIDE, null)),
         // Fresh installs (empty prefs) see onboarding once; existing users who already have data skip it.
         onboardingDone = prefs.getBoolean(KEY_ONBOARDING_DONE, prefs.all.isNotEmpty())
     )
@@ -85,6 +87,8 @@ class SettingsStore(context: Context) {
             .putLong(KEY_ACTIVE_FEED_START, s.activeFeedStart ?: -1L)
             .putString(KEY_ACTIVE_FEED_SIDE, s.activeFeedSide?.name)
             .putBoolean(KEY_ACTIVE_FEED_BOTH, s.activeFeedBoth)
+            .putLong(KEY_ACTIVE_FEED_SWITCH_AT, s.activeFeedSwitchAt ?: -1L)
+            .putString(KEY_ACTIVE_FEED_FIRST_SIDE, s.activeFeedFirstSide?.name)
             .putBoolean(KEY_ONBOARDING_DONE, s.onboardingDone)
             .apply()
     }
@@ -127,20 +131,34 @@ class SettingsStore(context: Context) {
     // ---- Live feeding timer (persisted so it survives process death and reboot) ----
 
     fun startFeeding(at: Long, side: Side) = update {
-        it.copy(activeFeedStart = at, activeFeedSide = side, activeFeedBoth = side == Side.BOTH)
+        it.copy(
+            activeFeedStart = at,
+            activeFeedSide = side,
+            activeFeedBoth = side == Side.BOTH,
+            activeFeedSwitchAt = null,
+            activeFeedFirstSide = side.takeIf { it != Side.BOTH }
+        )
     }
 
-    fun switchFeedingSide() = update { s ->
+    fun switchFeedingSide(at: Long = System.currentTimeMillis()) = update { s ->
         val current = s.activeFeedSide
         if (s.activeFeedStart == null || current == null || current == Side.BOTH) {
             s
         } else {
-            s.copy(activeFeedSide = FeedingTimer.otherSide(current), activeFeedBoth = true)
+            s.copy(
+                activeFeedSide = FeedingTimer.otherSide(current),
+                activeFeedBoth = true,
+                // Keep the first switch time: it separates the first side's minutes from the rest.
+                activeFeedSwitchAt = s.activeFeedSwitchAt ?: at
+            )
         }
     }
 
     fun clearFeeding() = update {
-        it.copy(activeFeedStart = null, activeFeedSide = null, activeFeedBoth = false)
+        it.copy(
+            activeFeedStart = null, activeFeedSide = null, activeFeedBoth = false,
+            activeFeedSwitchAt = null, activeFeedFirstSide = null
+        )
     }
 
     fun setOnboardingDone(value: Boolean) = update { it.copy(onboardingDone = value) }
@@ -176,6 +194,8 @@ class SettingsStore(context: Context) {
         private const val KEY_ACTIVE_FEED_START = "activeFeedStart"
         private const val KEY_ACTIVE_FEED_SIDE = "activeFeedSide"
         private const val KEY_ACTIVE_FEED_BOTH = "activeFeedBoth"
+        private const val KEY_ACTIVE_FEED_SWITCH_AT = "activeFeedSwitchAt"
+        private const val KEY_ACTIVE_FEED_FIRST_SIDE = "activeFeedFirstSide"
         private const val KEY_ONBOARDING_DONE = "onboardingDone"
     }
 }

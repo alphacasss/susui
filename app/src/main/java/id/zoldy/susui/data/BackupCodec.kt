@@ -15,7 +15,14 @@ object BackupCodec {
     const val APP_ID = "susui"
     const val FORMAT = 1
 
-    data class BackupRecord(val startTime: Long, val side: Side, val durationMinutes: Int?)
+    data class BackupRecord(
+        val startTime: Long,
+        val side: Side,
+        val durationMinutes: Int?,
+        val leftMinutes: Int? = null,
+        val rightMinutes: Int? = null,
+        val note: String? = null
+    )
 
     fun encode(records: List<FeedingRecord>, exportedAt: Long): String {
         val root = JSONObject()
@@ -29,6 +36,9 @@ object BackupCodec {
             item.put("side", record.side.name)
             if (record.durationMinutes != null) item.put("durationMinutes", record.durationMinutes)
             else item.put("durationMinutes", JSONObject.NULL)
+            if (record.leftMinutes != null) item.put("leftMinutes", record.leftMinutes)
+            if (record.rightMinutes != null) item.put("rightMinutes", record.rightMinutes)
+            if (!record.note.isNullOrBlank()) item.put("note", record.note)
             array.put(item)
         }
         root.put("records", array)
@@ -63,7 +73,31 @@ object BackupCodec {
                 }
                 value
             }
-            result.add(BackupRecord(startTime, side, duration))
+            fun sideMinutes(key: String): Int? {
+                if (!item.has(key) || item.isNull(key)) return null
+                val value = item.optInt(key, -1)
+                if (value !in 0..240) {
+                    throw BackupFormatException("Catatan ke-${i + 1} punya $key di luar 0..240 menit.")
+                }
+                return value
+            }
+            val noteText = if (!item.has("note") || item.isNull("note")) {
+                null
+            } else {
+                val cleaned = item.optString("note", "").trim()
+                if (cleaned.length > 200) {
+                    throw BackupFormatException("Catatan ke-${i + 1} punya memo lebih dari 200 karakter.")
+                }
+                cleaned.takeIf { it.isNotEmpty() }
+            }
+            result.add(
+                BackupRecord(
+                    startTime, side, duration,
+                    leftMinutes = sideMinutes("leftMinutes"),
+                    rightMinutes = sideMinutes("rightMinutes"),
+                    note = noteText
+                )
+            )
         }
         return result
     }
