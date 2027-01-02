@@ -1,7 +1,10 @@
 package id.zoldy.susui
 
 import android.app.Application
+import android.content.ClipData
+import android.content.Intent
 import android.net.Uri
+import androidx.core.content.FileProvider
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
@@ -22,6 +25,7 @@ import id.zoldy.susui.encyclopedia.EncyclopediaContent
 import id.zoldy.susui.reminder.ReminderPolicy
 import id.zoldy.susui.ui.UiMessage
 import id.zoldy.susui.update.AppUpdateState
+import id.zoldy.susui.tile.TimerTileService
 import id.zoldy.susui.widget.SusuiWidget
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -34,6 +38,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.File
 import java.io.IOException
 import java.time.ZoneId
 
@@ -81,6 +86,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
             }
             container.coordinator.refreshNow()
             SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
             val s = container.settings.state.value
             val next = s.nextReminderAt
             emit(
@@ -102,6 +108,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
             }
             container.coordinator.refreshNow()
             SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
             if (withUndo) {
                 emit(UiMessage("Catatan dihapus", actionLabel = "Urungkan", action = { undoDelete(record) }))
             } else {
@@ -119,6 +126,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
             }
             container.coordinator.refreshNow()
             SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
             emit("Catatan dikembalikan")
         }
     }
@@ -132,6 +140,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
             }
             container.coordinator.refreshNow()
             SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
             emit("Semua catatan dihapus")
         }
     }
@@ -200,6 +209,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         container.settings.startFeeding(System.currentTimeMillis(), side)
         container.notificationHelper.syncTimer(container.settings.state.value)
         SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
         emit("Timer menyusui dimulai · ${side.label}")
     }
 
@@ -211,6 +221,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         container.settings.switchFeedingSide()
         container.notificationHelper.syncTimer(container.settings.state.value)
         SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
         emit("Pindah ke ${next.label}")
     }
 
@@ -230,6 +241,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         container.settings.clearFeeding()
         container.notificationHelper.cancelTimer()
         SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
         emit("Timer menyusui dibatalkan")
     }
 
@@ -322,6 +334,45 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
         }
     }
 
+    /** Writes the CSV into the app cache and opens the system share sheet (WhatsApp, email, drive, ...). */
+    fun shareCsv() {
+        viewModelScope.launch {
+            val outcome = withContext(Dispatchers.IO) {
+                runCatching {
+                    val all = container.feedingRepository.getAll()
+                    if (all.isEmpty()) throw IOException("empty")
+                    val dir = File(appContext.cacheDir, "share").apply { mkdirs() }
+                    val file = File(dir, FeedingCsv.suggestedFileName(System.currentTimeMillis()))
+                    file.writeText(
+                        FeedingCsv.BOM + FeedingCsv.encode(all, ZoneId.systemDefault()),
+                        Charsets.UTF_8
+                    )
+                    val uri = FileProvider.getUriForFile(
+                        appContext,
+                        "${appContext.packageName}.fileprovider",
+                        file
+                    )
+                    val send = Intent(Intent.ACTION_SEND).apply {
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_STREAM, uri)
+                        putExtra(Intent.EXTRA_SUBJECT, "Catatan menyusui Susui")
+                        clipData = ClipData.newRawUri("catatan", uri)
+                        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    }
+                    appContext.startActivity(
+                        Intent.createChooser(send, "Bagikan CSV").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    )
+                    all.size
+                }
+            }
+            if (outcome.isSuccess) {
+                emit("CSV siap dibagikan · ${outcome.getOrThrow()} catatan")
+            } else {
+                emit("Gagal membagikan CSV")
+            }
+        }
+    }
+
     fun importBackup(uri: Uri) {
         viewModelScope.launch {
             val outcome = withContext(Dispatchers.IO) {
@@ -338,6 +389,7 @@ class SusuiViewModel(app: SusuiApplication) : AndroidViewModel(app) {
             if (outcome.isSuccess) {
                 container.coordinator.refreshNow()
                 SusuiWidget.requestUpdate(appContext)
+        TimerTileService.requestUpdate(appContext)
                 emit("${outcome.getOrThrow()} catatan dipulihkan")
             } else {
                 emit(if (outcome.exceptionOrNull() is BackupFormatException) "File cadangan tidak dikenali" else "Gagal memulihkan cadangan")

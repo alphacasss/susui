@@ -5,6 +5,7 @@ import id.zoldy.susui.SusuiApplication
 import id.zoldy.susui.data.FeedingRecord
 import id.zoldy.susui.data.FeedingTimer
 import id.zoldy.susui.data.Side
+import id.zoldy.susui.tile.TimerTileService
 import id.zoldy.susui.widget.SusuiWidget
 
 /**
@@ -34,6 +35,7 @@ object TimerActions {
             ReminderIntents.ACTION_TIMER_FINISH -> finish(container)
         }
         SusuiWidget.requestUpdate(app)
+        TimerTileService.requestUpdate(app)
     }
 
     /** Stops the running timer, clears the notification, saves the session, and reschedules the reminder. */

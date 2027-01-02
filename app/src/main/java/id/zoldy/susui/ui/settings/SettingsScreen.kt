@@ -327,6 +327,15 @@ fun SettingsScreen(
             )
             GroupDivider()
             SettingRow(
+                title = "Bagikan CSV",
+                subtitle = if (records.isEmpty()) "Belum ada catatan" else "Kirim lewat WhatsApp/email · ${records.size} catatan",
+                icon = AppIcons.Share,
+                enabled = records.isNotEmpty(),
+                onClick = { vm.shareCsv() },
+                trailing = { TrailingChevron() }
+            )
+            GroupDivider()
+            SettingRow(
                 title = "Hapus semua catatan",
                 subtitle = if (records.isEmpty()) "Belum ada catatan" else "${records.size} catatan tersimpan",
                 icon = AppIcons.Delete,

@@ -19,6 +19,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,6 +42,7 @@ import id.zoldy.susui.ui.components.Pill
 import id.zoldy.susui.ui.components.RecordRow
 import id.zoldy.susui.ui.components.ScreenTitle
 import id.zoldy.susui.ui.components.SectionLabel
+import id.zoldy.susui.ui.components.Segmented
 import id.zoldy.susui.ui.components.SusuiCard
 import id.zoldy.susui.ui.components.rememberNow
 import id.zoldy.susui.ui.theme.colors
@@ -57,7 +61,14 @@ fun HistoryScreen(
     val now = rememberNow(30_000L)
     val zone = ZoneId.systemDefault()
     val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
-    val groups = FeedingMath.groupByDay(records, today, zone)
+    val ranges = listOf("Semua", "7 hari", "30 hari")
+    var rangeIndex by rememberSaveable { mutableIntStateOf(0) }
+    val filtered = when (rangeIndex) {
+        1 -> FeedingMath.recordsInLastDays(records, now, zone, 7)
+        2 -> FeedingMath.recordsInLastDays(records, now, zone, 30)
+        else -> records
+    }
+    val groups = FeedingMath.groupByDay(filtered, today, zone)
     val recap = FeedingMath.weekRecap(records, now, zone)
 
     Column(
@@ -70,8 +81,15 @@ fun HistoryScreen(
         ScreenTitle(title = "Riwayat", subtitle = "Semua catatan menyusui")
         Spacer(Modifier.height(16.dp))
 
+        Segmented(
+            options = ranges,
+            selectedIndex = rangeIndex,
+            onSelect = { rangeIndex = it }
+        )
+        Spacer(Modifier.height(16.dp))
+
         if (recap.totalCount > 0) {
-            SectionLabel("Rekap 7 hari", modifier = Modifier.padding(start = 4.dp))
+            SectionLabel("Rekap 7 hari terakhir", modifier = Modifier.padding(start = 4.dp))
             Spacer(Modifier.height(8.dp))
             WeekRecapCard(recap = recap, today = today)
             Spacer(Modifier.height(20.dp))
@@ -81,8 +99,12 @@ fun HistoryScreen(
             SusuiCard(contentPadding = PaddingValues(0.dp)) {
                 EmptyState(
                     icon = AppIcons.Clock,
-                    title = "Belum ada catatan",
-                    body = "Catatan menyusui pertamamu akan muncul di sini.",
+                    title = if (records.isEmpty()) "Belum ada catatan" else "Tidak ada catatan di rentang ini",
+                    body = if (records.isEmpty()) {
+                        "Catatan menyusui pertamamu akan muncul di sini."
+                    } else {
+                        "Coba pilih rentang lain atau catat sesi baru."
+                    },
                     actionLabel = "Catat menyusui",
                     onAction = onOpenRecord
                 )

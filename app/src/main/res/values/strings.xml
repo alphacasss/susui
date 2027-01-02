@@ -9,4 +9,5 @@
     <string name="widget_side_default">Sisi kiri</string>
     <string name="widget_switch">Ganti sisi</string>
     <string name="widget_finish">Selesai</string>
+    <string name="tile_label">Susui</string>
 </resources>

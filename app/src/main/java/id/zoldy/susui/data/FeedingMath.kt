@@ -102,6 +102,27 @@ object FeedingMath {
         )
     }
 
+    /**
+     * Records whose local date falls within the last [days] days ending today (inclusive), newest
+     * first. Used by the History date-range filter.
+     */
+    fun recordsInLastDays(
+        records: List<FeedingRecord>,
+        now: Long,
+        zone: ZoneId = ZoneId.systemDefault(),
+        days: Int = 7
+    ): List<FeedingRecord> {
+        val span = days.coerceAtLeast(1)
+        val today = localDate(now, zone)
+        val first = today.minusDays((span - 1).toLong())
+        return sortedNewestFirst(
+            records.filter {
+                val day = localDate(it.startTime, zone)
+                !day.isBefore(first) && !day.isAfter(today)
+            }
+        )
+    }
+
     fun groupByDay(
         records: List<FeedingRecord>,
         today: LocalDate,

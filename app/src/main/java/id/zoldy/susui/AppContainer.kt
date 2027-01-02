@@ -19,6 +19,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** Manual dependency container shared by the activity, view model, and broadcast receivers. */
 class AppContainer(context: Context) {
+    private val appContext: Context = context.applicationContext
     val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     val database: SusuiDatabase = SusuiDatabase.create(context)
     val feedingRepository: FeedingRepository = FeedingRepository(database.feedingDao())
@@ -45,6 +46,7 @@ class AppContainer(context: Context) {
                 val snapshot = settings.state.value
                 runCatching { notificationHelper.ensureChannels(snapshot) }
                 runCatching { notificationHelper.syncTimer(snapshot) }
+                runCatching { id.zoldy.susui.tile.TimerTileService.requestUpdate(appContext) }
                 runCatching {
                     if (snapshot.reminderEnabled) {
                         if (snapshot.nextReminderAt == null) coordinator.refreshNow() else coordinator.rescheduleAfterBoot()

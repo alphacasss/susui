@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -95,5 +96,27 @@ class FeedingMathTest {
         assertEquals(1, one.totalCount)
         assertEquals(0, one.totalMinutes)
         assertEquals(1, one.activeDays)
+    }
+
+    @Test fun recordsInLastDays_keepsWindowInclusiveOfTodayAndOrdersNewestFirst() {
+        val now = at(20, 12)
+        val old = FeedingRecord(id = 90, startTime = at(1, 9), side = Side.LEFT, durationMinutes = 10)
+        val edge = FeedingRecord(id = 91, startTime = at(14, 0), side = Side.RIGHT, durationMinutes = 15) // 6 days before the 20th
+        val future = FeedingRecord(id = 92, startTime = at(21, 8), side = Side.LEFT, durationMinutes = 5)
+        val todayRec = FeedingRecord(id = 93, startTime = at(20, 9), side = Side.LEFT, durationMinutes = 20)
+        val all = records + listOf(old, edge, future, todayRec)
+
+        val week = FeedingMath.recordsInLastDays(all, now, zone, 7)
+        assertTrue(week.any { it.id == edge.id })
+        assertTrue(week.none { it.id == old.id || it.id == future.id })
+        assertEquals(week.map { it.startTime }.sortedDescending(), week.map { it.startTime })
+
+        val month = FeedingMath.recordsInLastDays(all, now, zone, 30)
+        assertTrue(month.any { it.id == old.id })
+        assertTrue(month.none { it.id == future.id })
+
+        val today = FeedingMath.recordsInLastDays(all, now, zone, 1)
+        assertTrue(today.all { Instant.ofEpochMilli(it.startTime).atZone(zone).toLocalDate() == LocalDate.of(2027, 1, 20) })
+        assertEquals(listOf(93L), today.map { it.id })
     }
 }

@@ -30,6 +30,7 @@ class BootReceiver : BroadcastReceiver() {
                 // The notification shade is cleared on reboot; restore the running-timer notification.
                 app.container.notificationHelper.syncTimer(app.container.settings.state.value)
                 SusuiWidget.requestUpdate(app)
+                id.zoldy.susui.tile.TimerTileService.requestUpdate(app)
             } finally {
                 pending.finish()
             }
